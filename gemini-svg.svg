@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    
+    <linearGradient id="bgGrad" x1="16" y1="16" x2="496" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#242438" />
+      <stop offset="100%" stop-color="#181825" />
+    </linearGradient>
+
+    
+    <linearGradient id="heartGrad" x1="130" y1="120" x2="380" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f38ba8" />
+      <stop offset="55%" stop-color="#f5c2e7" />
+      <stop offset="100%" stop-color="#cba6f7" />
+    </linearGradient>
+
+    
+    <linearGradient id="sparkGrad" x1="344" y1="92" x2="412" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff8dc" />
+      <stop offset="100%" stop-color="#f9e2af" />
+    </linearGradient>
+
+    
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f38ba8" stop-opacity="0.32" />
+      <stop offset="65%" stop-color="#cba6f7" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#181825" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#11111b" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" />
+  <rect x="17.5" y="17.5" width="477" height="477" rx="110.5" stroke="#cdd6f4" stroke-opacity="0.1" stroke-width="3" />
+
+  
+  <circle cx="256" cy="256" r="190" fill="url(#glow)" />
+
+  
+  <path d="M 256 386
+       C 246 378, 120 296, 120 208
+       C 120 152, 162 118, 208 118
+       C 235 118, 249 136, 256 154
+       C 263 136, 277 118, 304 118
+       C 350 118, 392 152, 392 208
+       C 392 296, 266 378, 256 386 Z" fill="url(#heartGrad)" filter="url(#softShadow)" />
+
+  
+  <path d="M 164 196 C 164 166, 184 146, 210 146" stroke="#ffffff" stroke-opacity="0.45" stroke-width="10" stroke-linecap="round" />
+
+  
+  <path d="M 380 88 Q 380 124 416 124 Q 380 124 380 160 Q 380 124 344 124 Q 380 124 380 88 Z" fill="url(#sparkGrad)" />
+
+  
+  <path d="M 142 322 Q 142 338 158 338 Q 142 338 142 354 Q 142 338 126 338 Q 142 338 142 322 Z" fill="#f9e2af" fill-opacity="0.85" />
+</svg>
