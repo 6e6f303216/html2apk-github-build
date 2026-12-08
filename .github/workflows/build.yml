@@ -30,7 +30,7 @@ jobs:
       - name: Prepare web & icon assets
         run: |
           mkdir -p www assets
-          cp lukin.html www/index.html
+          cp index.html www/index.html
           rsvg-convert -w 1024 -h 1024 icon.svg -o assets/icon.png
 
       - name: Initialize Capacitor & Android
@@ -66,5 +66,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Lukin-APK
+          name: APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
