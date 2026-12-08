@@ -140,19 +140,6 @@
       </div>
     </header>
 
-    <!-- Индикатор Pull-to-Refresh -->
-    <div id="pull-indicator" class="flex items-center justify-center overflow-hidden transition-all" style="height: 0px;">
-      <div class="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-        <svg id="pull-spinner" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
-          <path d="M21 3v5h-5"/>
-          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
-          <path d="M8 16H3v5"/>
-        </svg>
-        <span id="pull-text">Потяните вниз</span>
-      </div>
-    </div>
-
     <!-- Прокручиваемая лента -->
     <main
       id="scroll-container"
@@ -425,8 +412,6 @@
         sources: [],
         sourcesOpen: false,
         abortController: null,
-        pullDistance: 0,
-        touchStartY: null,
       };
 
       const el = {
@@ -438,10 +423,6 @@
         btnRefresh: document.getElementById('btn-refresh'),
         refreshIcon: document.getElementById('refresh-icon'),
         btnTheme: document.getElementById('btn-theme'),
-        pullIndicator: document.getElementById('pull-indicator'),
-        pullSpinner: document.getElementById('pull-spinner'),
-        pullText: document.getElementById('pull-text'),
-        scrollContainer: document.getElementById('scroll-container'),
         daysCounter: document.getElementById('days-counter'),
         errorBox: document.getElementById('error-box'),
         errorMessage: document.getElementById('error-message'),
@@ -1197,48 +1178,6 @@
         el.btnToggleSources.addEventListener('click', () => {
           state.sourcesOpen = !state.sourcesOpen;
           renderSources();
-        });
-
-        // Сенсорный жест Pull-to-Refresh для смартфонов
-        el.scrollContainer.addEventListener(
-          'touchstart',
-          (e) => {
-            if (el.scrollContainer.scrollTop <= 0 && !state.loading) {
-              state.touchStartY = e.touches[0].clientY;
-            } else {
-              state.touchStartY = null;
-            }
-          },
-          { passive: true }
-        );
-
-        el.scrollContainer.addEventListener(
-          'touchmove',
-          (e) => {
-            if (state.touchStartY === null) return;
-            const delta = e.touches[0].clientY - state.touchStartY;
-            if (delta > 0) {
-              state.pullDistance = Math.min(delta * 0.45, 72);
-              el.pullIndicator.style.height = `${state.pullDistance}px`;
-              el.pullSpinner.style.transform = `rotate(${state.pullDistance * 4}deg)`;
-              el.pullText.textContent =
-                state.pullDistance >= 54 ? 'Отпустите для обновления' : 'Потяните вниз';
-            } else {
-              state.pullDistance = 0;
-              el.pullIndicator.style.height = '0px';
-            }
-          },
-          { passive: true }
-        );
-
-        el.scrollContainer.addEventListener('touchend', () => {
-          if (state.pullDistance >= 54 && !state.loading) {
-            refreshDateAndLocalData();
-            loadNews(true);
-          }
-          state.pullDistance = 0;
-          state.touchStartY = null;
-          el.pullIndicator.style.height = '0px';
         });
       }
 
