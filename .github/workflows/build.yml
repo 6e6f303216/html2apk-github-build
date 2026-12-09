@@ -67,4 +67,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: APK
-          path: android/app/build/outputs/apk/debug/app.apk
+          path: android/app/build/outputs/apk/debug/*.apk
