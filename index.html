@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -129,9 +130,14 @@
       box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
     }
 
-    .status-dot.demo {
-      background: var(--amber);
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    .status-dot.offline {
+      background: var(--text-muted);
+      box-shadow: none;
+    }
+
+    .status-dot.error {
+      background: var(--rose);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.5);
     }
 
     .status-dot.loading {
@@ -276,6 +282,72 @@
       color: var(--text-sec);
     }
 
+    .passive-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: none;
+    }
+
+    /* Asset Allocation */
+    .alloc-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      gap: 3px;
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .alloc-seg {
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .alloc-seg.bonds { background: var(--blue); }
+    .alloc-seg.etfs { background: var(--violet); }
+    .alloc-seg.shares { background: var(--emerald); }
+
+    .alloc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .alloc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .alloc-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-sec);
+    }
+
+    .alloc-right {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .alloc-rub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .alloc-pct {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 44px;
+      text-align: right;
+    }
+
     /* 2x2 Grid */
     .grid-2 {
       display: grid;
@@ -362,6 +434,68 @@
       font-size: 10px;
       color: var(--text-muted);
       margin-top: 6px;
+    }
+
+    /* Per-issuer risks */
+    .bond-risk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .bond-risk-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bond-risk-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .bond-risk-name {
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .bond-risk-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .bond-risk-ytm {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .bond-risk-pct {
+      font-weight: 650;
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .bond-risk-bar-bg {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .bond-risk-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Monthly Histogram */
@@ -468,6 +602,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
+      flex-shrink: 0;
     }
 
     .legend-item strong {
@@ -638,7 +773,7 @@
 
     .btn-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 8px;
       margin-top: 4px;
     }
@@ -670,19 +805,19 @@
     <!-- Topbar with Account Arrow Switcher -->
     <header class="topbar">
       <div class="switcher">
-        <button id="prevAccBtn" class="nav-arrow" title="Предыдущий счет" aria-label="Предыдущий счет">
+        <button id="prevAccBtn" class="nav-arrow" title="Предыдущий счет" aria-label="Предыдущий счет" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
         <div class="switcher-center">
           <div class="switcher-title-row">
-            <div id="statusDot" class="status-dot demo"></div>
-            <div id="accountTitle" class="account-title">Все счета · Демо</div>
+            <div id="statusDot" class="status-dot offline"></div>
+            <div id="accountTitle" class="account-title">Нет подключения</div>
           </div>
           <div id="syncTime" class="account-sub">Нажмите ⚙ для ввода токена</div>
         </div>
-        <button id="nextAccBtn" class="nav-arrow" title="Следующий счет" aria-label="Следующий счет">
+        <button id="nextAccBtn" class="nav-arrow" title="Следующий счет" aria-label="Следующий счет" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6" />
           </svg>
@@ -705,11 +840,11 @@
 
     <div id="errorBanner" class="banner"></div>
 
-    <!-- Hero: Total Balance + Monthly Passive Income -->
+    <!-- Hero: Total Balance + Monthly Passive Income (incl. TMON) -->
     <section class="card">
       <div class="card-label">
         <span>Общий баланс</span>
-        <span id="accountBadge" class="badge">Все счета</span>
+        <span id="accountBadge" class="badge">Портфель</span>
       </div>
       <div id="totalBalance" class="hero-balance num">— ₽</div>
       <div class="hero-divider"></div>
@@ -717,6 +852,7 @@
         <span class="passive-label">Ожидаемый пассивный доход / мес</span>
         <span id="passiveIncome" class="passive-val num">— ₽</span>
       </div>
+      <div id="tmonSub" class="passive-sub num"></div>
     </section>
 
     <!-- Yields 2x2 -->
@@ -744,7 +880,51 @@
       </div>
     </section>
 
-    <!-- Portfolio Risk Meter -->
+    <!-- Asset Allocation: Bonds, Funds, Stocks -->
+    <section class="card">
+      <div class="card-label">
+        <span>Распределение активов</span>
+      </div>
+      <div class="alloc-bar">
+        <div id="allocBarBonds" class="alloc-seg bonds" style="width: 0%;"></div>
+        <div id="allocBarEtfs" class="alloc-seg etfs" style="width: 0%;"></div>
+        <div id="allocBarShares" class="alloc-seg shares" style="width: 0%;"></div>
+      </div>
+      <div class="alloc-list num">
+        <div class="alloc-row">
+          <div class="alloc-left">
+            <span class="dot-sm" style="background: var(--blue);"></span>
+            <span>Облигации</span>
+          </div>
+          <div class="alloc-right">
+            <span id="allocRubBonds" class="alloc-rub">— ₽</span>
+            <span id="allocPctBonds" class="alloc-pct">—%</span>
+          </div>
+        </div>
+        <div class="alloc-row">
+          <div class="alloc-left">
+            <span class="dot-sm" style="background: var(--violet);"></span>
+            <span>Фонды</span>
+          </div>
+          <div class="alloc-right">
+            <span id="allocRubEtfs" class="alloc-rub">— ₽</span>
+            <span id="allocPctEtfs" class="alloc-pct">—%</span>
+          </div>
+        </div>
+        <div class="alloc-row">
+          <div class="alloc-left">
+            <span class="dot-sm" style="background: var(--emerald);"></span>
+            <span>Акции</span>
+          </div>
+          <div class="alloc-right">
+            <span id="allocRubShares" class="alloc-rub">— ₽</span>
+            <span id="allocPctShares" class="alloc-pct">—%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio Risk Meter + Per-Issuer Risks -->
     <section class="card">
       <div class="card-label">
         <span>Риск портфеля</span>
@@ -767,6 +947,16 @@
       <div class="risk-scale num">
         <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
       </div>
+
+      <div class="issuers-divider"></div>
+
+      <div class="card-label">
+        <span>Риски по эмитентам</span>
+        <span id="issuerRisksCountBadge" class="badge">0</span>
+      </div>
+      <div id="issuerRisksList" class="bond-risk-list">
+        <div class="issuers-empty">Нет данных</div>
+      </div>
     </section>
 
     <!-- Monthly Payouts Histogram -->
@@ -786,8 +976,8 @@
       </div>
 
       <div class="split-bar">
-        <div id="barFix" class="split-fix" style="width: 50%;"></div>
-        <div id="barFloat" class="split-float" style="width: 50%;"></div>
+        <div id="barFix" class="split-fix" style="width: 0%;"></div>
+        <div id="barFloat" class="split-float" style="width: 0%;"></div>
       </div>
       <div class="split-legend num">
         <div class="legend-item">
@@ -806,7 +996,9 @@
         <span>Эмитенты облигаций</span>
         <span id="issuersCountBadge" class="badge">0</span>
       </div>
-      <div id="issuersList" class="issuers-list"></div>
+      <div id="issuersList" class="issuers-list">
+        <div class="issuers-empty">Нет данных</div>
+      </div>
     </section>
   </div>
 
@@ -826,8 +1018,7 @@
         <input id="ksInput" type="number" step="0.25" value="14.0" />
       </div>
       <div class="btn-row">
-        <button id="demoBtn" class="btn">Демо-данные</button>
-        <button id="saveBtn" class="btn primary">Сохранить</button>
+        <button id="saveBtn" class="btn primary">Сохранить и обновить</button>
       </div>
     </div>
   </div>
@@ -842,7 +1033,7 @@
       token: 'ti_token',
       activeViewId: 'ti_active_view_id',
       ksFallback: 'ti_ks_fallback',
-      cacheViews: 'ti_cached_views_v2'
+      cacheViews: 'ti_cached_views_v5'
     };
 
     const $ = (id) => document.getElementById(id);
@@ -852,13 +1043,18 @@
     const fmtRub = (v) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v)) + ' ₽';
     const fmtPct = (v, sign = false) => (sign && v > 0 ? '+' : '') + v.toFixed(2).replace('.', ',') + '%';
 
-    // Escape HTML to safely render issuer names from API
+    // Escape HTML to safely render issuer and instrument names from API
     function escHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    // Нормализация тикера ETF (убираем суффикс @ у фондов Т-Капитала, например TMON@ -> TMON)
+    function normalizeEtfTicker(ticker) {
+      return String(ticker || '').trim().toUpperCase().replace(/@.*$/, '');
     }
 
     // Объединяем суверенные выпуски РФ (ОФЗ, Минфин, Russia, Russia2028 и т.п.) в одного эмитента
@@ -878,6 +1074,23 @@
 
       if (isSovereign) return 'ОФЗ';
       return name || bName.split(' ')[0] || 'Другой';
+    }
+
+    // Плавная нелинейная оценка риска облигации (0..100%)
+    function calcBondRisk({ issuer, ytm, keyRate, pricePct }) {
+      const spread = Math.max(0, ytm - keyRate);
+
+      // Суверенные ОФЗ: дисконт к номиналу — это дюрация, а не риск дефолта
+      if (issuer === 'ОФЗ') {
+        return clamp(5, 25, 10 + spread * 1.5);
+      }
+
+      // Корпоративные облигации: логарифмическая шкала спреда к КС
+      const spreadRisk = 82 * (Math.log(1 + spread / 4) / Math.log(1 + 120 / 4));
+      // Дополнительный штраф только при глубоком дисконте ниже 80% от номинала
+      const distressedPenalty = Math.min(8, Math.max(0, 80 - pricePct) * 0.15);
+
+      return clamp(12, 99, 15 + spreadRisk + distressedPenalty);
     }
 
     // State for multi-account views
@@ -993,6 +1206,14 @@
       return { text: 'Высокий', cls: 'neg' };
     }
 
+    function riskColor(score) {
+      if (score < 20) return 'var(--emerald)';
+      if (score < 40) return 'var(--lime)';
+      if (score < 60) return 'var(--amber)';
+      if (score < 80) return 'var(--orange)';
+      return 'var(--rose)';
+    }
+
     function renderHistogram(months) {
       currentMonthsData = months;
       const maxVal = Math.max(...months, 1);
@@ -1018,6 +1239,51 @@
       });
 
       $('chartSelected').textContent = `${MONTHS[selectedMonth]}: ${fmtRub(months[selectedMonth] || 0)}`;
+    }
+
+    function renderAllocation(alloc) {
+      const hasAssets = alloc && alloc.total > 0;
+      $('allocBarBonds').style.width = hasAssets ? `${alloc.bondsPct}%` : '0%';
+      $('allocBarEtfs').style.width = hasAssets ? `${alloc.etfsPct}%` : '0%';
+      $('allocBarShares').style.width = hasAssets ? `${alloc.sharesPct}%` : '0%';
+
+      $('allocRubBonds').textContent = hasAssets ? fmtRub(alloc.bondsVal) : '— ₽';
+      $('allocRubEtfs').textContent = hasAssets ? fmtRub(alloc.etfsVal) : '— ₽';
+      $('allocRubShares').textContent = hasAssets ? fmtRub(alloc.sharesVal) : '— ₽';
+
+      $('allocPctBonds').textContent = hasAssets ? `${alloc.bondsPct.toFixed(1).replace('.', ',')}%` : '—%';
+      $('allocPctEtfs').textContent = hasAssets ? `${alloc.etfsPct.toFixed(1).replace('.', ',')}%` : '—%';
+      $('allocPctShares').textContent = hasAssets ? `${alloc.sharesPct.toFixed(1).replace('.', ',')}%` : '—%';
+    }
+
+    function renderIssuerRisks(issuerRisks) {
+      const wrap = $('issuerRisksList');
+      const countBadge = $('issuerRisksCountBadge');
+      if (!issuerRisks || !issuerRisks.length) {
+        countBadge.textContent = '0';
+        wrap.innerHTML = '<div class="issuers-empty">Облигаций на этом счете нет</div>';
+        return;
+      }
+
+      countBadge.textContent = String(issuerRisks.length);
+      wrap.innerHTML = issuerRisks.map((item) => {
+        const color = riskColor(item.risk);
+        const width = clamp(2, 100, item.risk);
+        return `
+          <div class="bond-risk-row">
+            <div class="bond-risk-top">
+              <div class="bond-risk-name" title="${escHtml(item.name)}">${escHtml(item.name)}</div>
+              <div class="bond-risk-meta num">
+                <span class="bond-risk-ytm">YTM ${item.ytm.toFixed(1).replace('.', ',')}%</span>
+                <span class="bond-risk-pct" style="color:${color};">${item.risk.toFixed(1).replace('.', ',')}%</span>
+              </div>
+            </div>
+            <div class="bond-risk-bar-bg">
+              <div class="bond-risk-bar-fill" style="width:${width.toFixed(1)}%; background:${color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderIssuers(issuers) {
@@ -1057,6 +1323,50 @@
       $('nextAccBtn').disabled = disabled;
     }
 
+    function renderEmptyState() {
+      views = [];
+      currentViewIdx = 0;
+      setStatus('offline');
+
+      $('accountTitle').textContent = 'Нет подключения';
+      $('accountBadge').textContent = 'Портфель';
+      $('syncTime').textContent = 'Нажмите ⚙ для ввода токена';
+
+      $('totalBalance').textContent = '— ₽';
+      $('passiveIncome').textContent = '— ₽';
+      $('tmonSub').style.display = 'none';
+
+      renderAllocation(null);
+
+      $('avgYtm').textContent = '—%';
+      $('avgCoupon').textContent = '—%';
+      $('keyRateVal').textContent = '—%';
+      $('ksSource').textContent = 'ЦБ РФ';
+      $('spreadKs').textContent = '—%';
+      $('spreadKs').className = 'metric-val num';
+
+      $('riskScore').innerHTML = '— <span>/ 100</span>';
+      $('riskDot').style.left = '0%';
+      $('riskZoneBadge').textContent = '—';
+      $('riskZoneBadge').className = 'badge';
+      $('penaltyBadge').style.display = 'none';
+
+      $('issuerRisksCountBadge').textContent = '0';
+      $('issuerRisksList').innerHTML = '<div class="issuers-empty">Введите токен в настройках</div>';
+
+      renderHistogram(new Array(12).fill(0));
+
+      $('barFix').style.width = '0%';
+      $('barFloat').style.width = '0%';
+      $('fixPct').textContent = '—%';
+      $('floatPct').textContent = '—%';
+
+      $('issuersCountBadge').textContent = '0';
+      $('issuersList').innerHTML = '<div class="issuers-empty">Введите токен в настройках</div>';
+
+      updateNavButtons();
+    }
+
     function renderDashboard(data) {
       $('accountTitle').textContent = data.accountName || 'Счет';
       $('accountBadge').textContent = data.accountBadge || 'Портфель';
@@ -1064,6 +1374,18 @@
 
       $('totalBalance').textContent = fmtRub(data.totalBalance);
       $('passiveIncome').textContent = fmtRub(data.monthlyPassive);
+
+      const tmonSub = $('tmonSub');
+      if (data.monthlyPassive > 0.5) {
+        const bondsMonthly = Math.max(0, (data.monthlyPassive || 0) - (data.tmonMonthly || 0));
+        tmonSub.style.display = 'block';
+        tmonSub.textContent = `${fmtRub(bondsMonthly)} / ${fmtRub(data.tmonMonthly || 0)}`;
+      } else {
+        tmonSub.style.display = 'none';
+      }
+
+      // Asset Allocation
+      renderAllocation(data.allocation);
 
       $('avgYtm').textContent = data.hasBonds ? fmtPct(data.avgYtm) : '—';
       $('avgCoupon').textContent = data.hasBonds ? fmtPct(data.avgCoupon) : '—';
@@ -1096,6 +1418,9 @@
       } else {
         pBadge.style.display = 'none';
       }
+
+      // Per-Issuer Risks
+      renderIssuerRisks(data.issuerRisks);
 
       // Histogram
       renderHistogram(data.monthlyPayouts);
@@ -1170,7 +1495,7 @@
       const sharesPos = positions.filter(p => p.instrumentType === 'share');
       const etfsPos = positions.filter(p => p.instrumentType === 'etf');
 
-      // 1. Bonds metrics
+      // 1. Bonds metrics & per-issuer risks
       let totalBondsVal = 0;
       let fixVal = 0;
       let floatVal = 0;
@@ -1178,6 +1503,7 @@
       let couponWeighted = 0;
       let bondsRiskWeighted = 0;
       const issuerSums = {};
+      const issuerRiskStats = {};
       const monthlyPayouts = new Array(12).fill(0);
 
       for (const pos of bondsPos) {
@@ -1235,24 +1561,53 @@
         const couponYield = priceRub > 0 ? (annualCouponPerBond / priceRub) * 100 : 0;
 
         const pricePct = nominal > 0 ? (priceRub / nominal) * 100 : 100;
-        const bondRisk = clamp(0, 100,
-          15 + Math.max(0, ytm - keyRate) * 5 + Math.max(0, 100 - pricePct) * 0.4
-        );
+        const bondRisk = calcBondRisk({ issuer, ytm, keyRate, pricePct });
+
+        if (!issuerRiskStats[issuer]) {
+          issuerRiskStats[issuer] = { val: 0, riskWeighted: 0, ytmWeighted: 0 };
+        }
+        issuerRiskStats[issuer].val += posVal;
+        issuerRiskStats[issuer].riskWeighted += bondRisk * posVal;
+        issuerRiskStats[issuer].ytmWeighted += ytm * posVal;
 
         ytmWeighted += ytm * posVal;
         couponWeighted += couponYield * posVal;
         bondsRiskWeighted += bondRisk * posVal;
       }
 
-      // 2. ETFs risk
+      // Weighted risk and YTM per issuer, sorted from highest to lowest risk
+      const issuerRisks = Object.entries(issuerRiskStats)
+        .map(([name, s]) => ({
+          name,
+          risk: s.val > 0 ? s.riskWeighted / s.val : 0,
+          ytm: s.val > 0 ? s.ytmWeighted / s.val : 0
+        }))
+        .sort((a, b) => b.risk - a.risk);
+
+      // 2. ETFs risk & TMON@ potential passive income (only in monthly passive income)
       let etfRiskWeighted = 0;
       let totalEtfVal = 0;
+      let tmonVal = 0;
       for (const pos of etfsPos) {
         const val = pos.currentPrice * pos.quantity;
-        const ticker = (pos.ticker || '').toUpperCase();
+        const etfMeta = meta.etfs[pos.instrumentUid];
+        const rawTicker = (etfMeta && etfMeta.ticker) || pos.ticker || '';
+        const ticker = normalizeEtfTicker(rawTicker);
         const risk = ETF_RISK[ticker] ?? 50;
         totalEtfVal += val;
         etfRiskWeighted += risk * val;
+        if (ticker === 'TMON') {
+          tmonVal += val;
+        }
+      }
+
+      // Потенциальный доход от TMON@ (исходя из текущей КС) — только в пассивный доход / мес
+      const tmonAnnual = tmonVal * (keyRate / 100);
+      const tmonMonthly = tmonAnnual / 12;
+      if (tmonMonthly > 0) {
+        for (let m = 0; m < 12; m++) {
+          monthlyPayouts[m] += tmonMonthly;
+        }
       }
 
       // 3. Stocks risk
@@ -1265,7 +1620,19 @@
         shareRiskWeighted += risk * val;
       }
 
-      // 4. Issuers list & concentration penalty (bonds only)
+      // 4. Asset allocation (Bonds, ETFs, Shares)
+      const assetsTotal = totalBondsVal + totalEtfVal + totalShareVal;
+      const allocation = {
+        total: assetsTotal,
+        bondsVal: totalBondsVal,
+        etfsVal: totalEtfVal,
+        sharesVal: totalShareVal,
+        bondsPct: assetsTotal > 0 ? (totalBondsVal / assetsTotal) * 100 : 0,
+        etfsPct: assetsTotal > 0 ? (totalEtfVal / assetsTotal) * 100 : 0,
+        sharesPct: assetsTotal > 0 ? (totalShareVal / assetsTotal) * 100 : 0
+      };
+
+      // 5. Issuers list & concentration penalty (bonds only)
       const sortedIssuers = Object.entries(issuerSums)
         .sort((a, b) => b[1] - a[1])
         .map(([name, val]) => ({
@@ -1280,7 +1647,7 @@
       if (top1Pct > 15) concPenalty += (top1Pct - 15) * 0.5;
       if (top3Pct > 45) concPenalty += (top3Pct - 45) * 0.3;
 
-      const denom = Math.max(totalBalance, totalBondsVal + totalShareVal + totalEtfVal, 1);
+      const denom = Math.max(totalBalance, assetsTotal, 1);
       const riskBase = (bondsRiskWeighted + shareRiskWeighted + etfRiskWeighted) / denom;
       const riskTotal = clamp(0, 100, riskBase + concPenalty);
 
@@ -1293,6 +1660,8 @@
         syncText,
         totalBalance,
         monthlyPassive: annualPassive / 12,
+        tmonMonthly,
+        allocation,
         hasBonds: totalBondsVal > 0,
         avgYtm: totalBondsVal > 0 ? ytmWeighted / totalBondsVal : 0,
         avgCoupon: totalBondsVal > 0 ? couponWeighted / totalBondsVal : 0,
@@ -1300,6 +1669,7 @@
         ksSource,
         riskTotal,
         concPenalty,
+        issuerRisks,
         monthlyPayouts,
         fixPct: totalBondsVal > 0 ? (fixVal / totalBondsVal) * 100 : 0,
         floatPct: totalBondsVal > 0 ? (floatVal / totalBondsVal) * 100 : 0,
@@ -1310,7 +1680,8 @@
     async function syncPortfolio() {
       const token = localStorage.getItem(LS.token);
       if (!token) {
-        loadDemo();
+        renderEmptyState();
+        openSettingsModal();
         return;
       }
 
@@ -1336,14 +1707,16 @@
           return { acc, portfolio };
         });
 
-        // 2. Collect unique bond & share UIDs across all accounts
+        // 2. Collect unique bond, share & ETF UIDs across all accounts
         const uniqueBondUids = new Set();
         const uniqueShareUids = new Set();
+        const uniqueEtfUids = new Set();
         for (const { portfolio } of accountPortfolios) {
           for (const p of (portfolio.positions || [])) {
             if (toNum(p.quantity) <= 0) continue;
             if (p.instrumentType === 'bond') uniqueBondUids.add(p.instrumentUid);
             if (p.instrumentType === 'share') uniqueShareUids.add(p.instrumentUid);
+            if (p.instrumentType === 'etf') uniqueEtfUids.add(p.instrumentUid);
           }
         }
 
@@ -1351,7 +1724,7 @@
         const yearAgo = new Date(now.getTime() - 365 * 86400000);
         const days90Ago = new Date(now.getTime() - 90 * 86400000);
 
-        const meta = { bonds: {}, assets: {}, shareRisks: {} };
+        const meta = { bonds: {}, assets: {}, shareRisks: {}, etfs: {} };
 
         // 3. Fetch unique bonds metadata + coupons
         await mapPool([...uniqueBondUids], 5, async (uid) => {
@@ -1371,7 +1744,23 @@
           } catch (_) {}
         });
 
-        // 4. Fetch unique asset brand names for issuer grouping
+        // 4. Fetch unique ETFs metadata (reliable ticker resolution for TMON@ etc.)
+        await mapPool([...uniqueEtfUids], 5, async (uid) => {
+          try {
+            const etfRes = await tApi('InstrumentsService/EtfBy', {
+              idType: 'INSTRUMENT_ID_TYPE_UID',
+              id: uid
+            }, token);
+            if (etfRes && etfRes.instrument) {
+              meta.etfs[uid] = {
+                ticker: etfRes.instrument.ticker || '',
+                name: etfRes.instrument.name || ''
+              };
+            }
+          } catch (_) {}
+        });
+
+        // 5. Fetch unique asset brand names for issuer grouping
         const uniqueAssets = [...new Set(
           Object.values(meta.bonds).map(b => b.bond && b.bond.assetUid).filter(Boolean)
         )];
@@ -1383,7 +1772,7 @@
           } catch (_) {}
         });
 
-        // 5. Fetch unique stock candles (90d) for volatility risk
+        // 6. Fetch unique stock candles (90d) for volatility risk
         await mapPool([...uniqueShareUids], 5, async (uid) => {
           try {
             const cRes = await tApi('MarketDataService/GetCandles', {
@@ -1398,7 +1787,7 @@
           }
         });
 
-        // 6. Build views array: "Все счета" (if >1 account) + each individual account
+        // 7. Build views array: "Все счета" (if >1 account) + each individual account
         const syncText = 'Обновлено ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
         const builtViews = [];
 
@@ -1441,121 +1830,54 @@
         setStatus('');
       } catch (e) {
         console.error(e);
-        setStatus('demo');
+        setStatus('error');
         showError(e.message || 'Ошибка загрузки данных из API');
       }
     }
 
-    function loadDemo() {
-      showError('');
-      setStatus('demo');
-      const demoIssuers = [
-        { name: 'ОФЗ', pct: 24.5 },
-        { name: 'Сбербанк', pct: 18.2 },
-        { name: 'Газпром', pct: 14.8 },
-        { name: 'РЖД', pct: 12.1 },
-        { name: 'Ростелеком', pct: 10.4 },
-        { name: 'МТС', pct: 8.6 },
-        { name: 'Селектел', pct: 6.2 },
-        { name: 'Вуш', pct: 5.2 }
-      ];
-      views = [
-        {
-          id: 'DEMO_ALL',
-          accountName: 'Все счета · Демо',
-          accountBadge: 'Все счета',
-          syncText: 'Демо-режим · Стрелками меняйте счет',
-          totalBalance: 2145800,
-          monthlyPassive: 19450,
-          hasBonds: true,
-          avgYtm: 18.65,
-          avgCoupon: 15.80,
-          keyRate: 14.00,
-          ksSource: 'ЦБ РФ',
-          riskTotal: 49.4,
-          concPenalty: 4.8,
-          monthlyPayouts: [16200, 14800, 24500, 15100, 17900, 26400, 16200, 14800, 24500, 15100, 17900, 30000],
-          fixPct: 68.4,
-          floatPct: 31.6,
-          issuers: demoIssuers
-        },
-        {
-          id: 'DEMO_IIS',
-          accountName: 'ИИС · Демо',
-          accountBadge: 'ИИС',
-          syncText: 'Демо-режим · Введите токен в ⚙',
-          totalBalance: 1485200,
-          monthlyPassive: 19450,
-          hasBonds: true,
-          avgYtm: 18.65,
-          avgCoupon: 15.80,
-          keyRate: 14.00,
-          ksSource: 'ЦБ РФ',
-          riskTotal: 38.2,
-          concPenalty: 4.8,
-          monthlyPayouts: [16200, 14800, 24500, 15100, 17900, 26400, 16200, 14800, 24500, 15100, 17900, 30000],
-          fixPct: 68.4,
-          floatPct: 31.6,
-          issuers: demoIssuers
-        },
-        {
-          id: 'DEMO_BROKER',
-          accountName: 'Брокерский · Демо',
-          accountBadge: 'Брокерский',
-          syncText: 'Демо-режим · Акции и фонды',
-          totalBalance: 660600,
-          monthlyPassive: 0,
-          hasBonds: false,
-          avgYtm: 0,
-          avgCoupon: 0,
-          keyRate: 14.00,
-          ksSource: 'ЦБ РФ',
-          riskTotal: 64.5,
-          concPenalty: 0,
-          monthlyPayouts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-          fixPct: 0,
-          floatPct: 0,
-          issuers: []
-        }
-      ];
-      currentViewIdx = 0;
-      renderDashboard(views[0]);
+    // Modal helpers
+    const modal = $('modalBackdrop');
+    function openSettingsModal() {
+      $('tokenInput').value = localStorage.getItem(LS.token) || '';
+      $('ksInput').value = localStorage.getItem(LS.ksFallback) || '14.0';
+      modal.classList.add('open');
     }
 
     // Events
     $('prevAccBtn').addEventListener('click', () => switchView(-1));
     $('nextAccBtn').addEventListener('click', () => switchView(1));
 
-    const modal = $('modalBackdrop');
-    $('settingsBtn').addEventListener('click', () => {
-      $('tokenInput').value = localStorage.getItem(LS.token) || '';
-      $('ksInput').value = localStorage.getItem(LS.ksFallback) || '14.0';
-      modal.classList.add('open');
-    });
+    $('settingsBtn').addEventListener('click', openSettingsModal);
     $('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
     $('saveBtn').addEventListener('click', () => {
       const token = $('tokenInput').value.trim();
       const ks = $('ksInput').value.trim() || '14.0';
-      if (token) localStorage.setItem(LS.token, token);
-      else localStorage.removeItem(LS.token);
+      if (token) {
+        localStorage.setItem(LS.token, token);
+      } else {
+        localStorage.removeItem(LS.token);
+        localStorage.removeItem(LS.cacheViews);
+      }
       localStorage.setItem(LS.ksFallback, ks);
       modal.classList.remove('open');
       syncPortfolio();
     });
 
-    $('demoBtn').addEventListener('click', () => {
-      modal.classList.remove('open');
-      loadDemo();
-    });
-
     $('refreshBtn').addEventListener('click', () => syncPortfolio());
 
-    // Boot: show cached views immediately, then sync in background
+    // Boot: show cached views immediately if token exists, then sync in background
     (function init() {
+      const token = localStorage.getItem(LS.token);
+      if (!token) {
+        renderEmptyState();
+        openSettingsModal();
+        return;
+      }
+
       const cached = localStorage.getItem(LS.cacheViews);
-      if (cached && localStorage.getItem(LS.token)) {
+      if (cached) {
         try {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && parsed.length) {
@@ -1566,11 +1888,10 @@
             renderDashboard(views[currentViewIdx]);
           }
         } catch (_) {}
-        syncPortfolio();
-      } else {
-        loadDemo();
       }
+      syncPortfolio();
     })();
   </script>
 </body>
 </html>
+```
