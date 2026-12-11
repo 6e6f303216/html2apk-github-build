@@ -1,62 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#17171c" />
+    <!-- Dark app icon base gradient -->
+    <linearGradient id="bg-grad" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141418" />
       <stop offset="100%" stop-color="#09090b" />
     </linearGradient>
 
-    <radialGradient id="topGlow" cx="256" cy="140" r="240" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.07" />
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    <!-- Subtle top ambient emerald glow -->
+    <radialGradient id="ambient-glow" cx="256" cy="70" r="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.24" />
+      <stop offset="48%" stop-color="#3b82f6" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
     </radialGradient>
 
-    <linearGradient id="chartLine" x1="166" y1="336" x2="334" y2="224" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3b82f6" />
-      <stop offset="100%" stop-color="#34d399" />
+    <!-- Outer glass rim highlight -->
+    <linearGradient id="rim-grad" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
     </linearGradient>
 
-    <linearGradient id="chartArea" x1="250" y1="224" x2="250" y2="358" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    <!-- Bento calendar card surface -->
+    <linearGradient id="card-grad" x1="256" y1="108" x2="256" y2="398" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181d" />
+      <stop offset="100%" stop-color="#101014" />
     </linearGradient>
 
-    <filter id="dotShadow" x="0" y="0" width="512" height="512" filterUnits="userSpaceOnUse">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.7" />
+    <!-- Emerald to lime accent gradient -->
+    <linearGradient id="emerald-lime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#84cc16" />
+    </linearGradient>
+
+    <!-- Soft emerald tile fill -->
+    <linearGradient id="tile-emerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#059669" stop-opacity="0.82" />
+    </linearGradient>
+
+    <!-- Today blue highlight tile -->
+    <linearGradient id="tile-today" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+
+    <!-- Drop shadow for calendar card -->
+    <filter id="card-shadow" x="60" y="76" width="392" height="372" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.55" />
     </filter>
 
-    <clipPath id="squircle">
-      <rect x="24" y="24" width="464" height="464" rx="112" />
-    </clipPath>
+    <!-- Glow for the floating ruble badge -->
+    <filter id="badge-glow" x="316" y="302" width="160" height="160" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#10b981" flood-opacity="0.32" />
+    </filter>
   </defs>
 
-  
-  <g clip-path="url(#squircle)">
-    <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg)" />
-    <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#topGlow)" />
+  <!-- 1. Dark Squircle Base -->
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#bg-grad)" />
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#ambient-glow)" />
+  <rect x="2" y="2" width="508" height="508" rx="114" stroke="url(#rim-grad)" stroke-width="3" />
+
+  <!-- 2. Calendar Binding Rings -->
+  <rect x="172" y="84" width="24" height="46" rx="12" fill="#27272a" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2" />
+  <rect x="316" y="84" width="24" height="46" rx="12" fill="#27272a" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2" />
+
+  <!-- 3. Central Bento Calendar Card -->
+  <g filter="url(#card-shadow)">
+    <rect x="96" y="108" width="320" height="288" rx="52" fill="url(#card-grad)" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2.5" />
+
+    <!-- Card Header Divider -->
+    <line x1="98" y1="176" x2="414" y2="176" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2" />
+
+    <!-- Minimalist Header Indicators -->
+    <circle cx="144" cy="144" r="7" fill="#10b981" />
+    <rect x="164" y="138" width="92" height="12" rx="6" fill="#ffffff" fill-opacity="0.14" />
+    <rect x="336" y="138" width="36" height="12" rx="6" fill="#10b981" fill-opacity="0.28" />
+
+    <!-- 4x3 Daily Coupon Bento Grid -->
+    <!-- Row 1 -->
+    <rect x="139" y="204" width="48" height="40" rx="13" fill="url(#tile-emerald)" />
+    <rect x="201" y="204" width="48" height="40" rx="13" fill="url(#tile-emerald)" fill-opacity="0.72" />
+    <rect x="263" y="204" width="48" height="40" rx="13" fill="url(#tile-today)" />
+    <rect x="325" y="204" width="48" height="40" rx="13" fill="url(#tile-emerald)" fill-opacity="0.88" />
+
+    <!-- Row 2 -->
+    <rect x="139" y="258" width="48" height="40" rx="13" fill="url(#tile-emerald)" fill-opacity="0.6" />
+    <rect x="201" y="258" width="48" height="40" rx="13" fill="url(#tile-emerald)" />
+    <rect x="263" y="258" width="48" height="40" rx="13" fill="url(#tile-emerald)" fill-opacity="0.8" />
+    <rect x="325" y="258" width="48" height="40" rx="13" fill="#222228" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5" />
+
+    <!-- Row 3 -->
+    <rect x="139" y="312" width="48" height="40" rx="13" fill="url(#tile-emerald)" fill-opacity="0.85" />
+    <rect x="201" y="312" width="48" height="40" rx="13" fill="#222228" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5" />
+    <rect x="263" y="312" width="48" height="40" rx="13" fill="url(#tile-emerald)" fill-opacity="0.65" />
+    <rect x="325" y="312" width="48" height="40" rx="13" fill="#222228" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5" />
   </g>
 
-  
-  <circle cx="256" cy="272" r="112" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2" stroke-dasharray="6 10" />
-
-  
-  <g stroke-width="22" stroke-linecap="round">
-    <path d="M 131.3 344.0 A 144 144 0 0 1 113.0 255.0" stroke="#10b981" />
-    <path d="M 121.4 220.9 A 144 144 0 0 1 178.8 150.4" stroke="#84cc16" />
-    <path d="M 210.5 135.4 A 144 144 0 0 1 301.5 135.4" stroke="#f59e0b" />
-    <path d="M 333.2 150.4 A 144 144 0 0 1 390.6 220.9" stroke="#f97316" />
-    <path d="M 399.0 255.0 A 144 144 0 0 1 380.7 344.0" stroke="#f43f5e" />
+  <!-- 4. Floating Emerald-Lime Ruble Coupon Badge -->
+  <g filter="url(#badge-glow)">
+    <!-- Dark cutout ring -->
+    <circle cx="396" cy="382" r="56" fill="url(#emerald-lime)" stroke="#09090b" stroke-width="11" />
+    <!-- Crisp Ruble Symbol (₽) -->
+    <path
+      d="M385 408V356H401C409.5 356 415 361.5 415 369.5C415 377.5 409.5 383 401 383H376M376 396H402"
+      stroke="#09090b"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
   </g>
-
-  
-  <g filter="url(#dotShadow)">
-    <circle cx="149" cy="175.6" r="18" fill="#ffffff" stroke="#09090b" stroke-width="7" />
-  </g>
-
-  
-  <path d="M 170 356 L 170 330 L 216 286 L 254 308 L 330 226 L 330 356 Z" fill="url(#chartArea)" />
-  <path d="M 170 330 L 216 286 L 254 308 L 330 226" stroke="url(#chartLine)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="330" cy="226" r="11" fill="#34d399" />
-
-  
-  <line x1="164" y1="358" x2="348" y2="358" stroke="#ffffff" stroke-opacity="0.14" stroke-width="4" stroke-linecap="round" />
 </svg>
