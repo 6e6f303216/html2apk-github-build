@@ -39,8 +39,8 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           cat << 'EOF' > capacitor.config.json
           {
-            "appId": "com.mimute.invest",
-            "appName": "Профиль",
+            "appId": "com.mimute.everyday",
+            "appName": "30 дней",
             "webDir": "www",
             "server": {
               "cleartext": true,
