@@ -1,10 +1,18 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-  <meta name="theme-color" content="#09090b" />
-  <title>Инвестиции · Аналитика</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Купон 30 — Т-Инвестиции</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
     :root {
       --bg: #09090b;
@@ -27,1023 +35,633 @@
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background: var(--bg);
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      line-height: 1.4;
-      min-height: 100vh;
-      padding: calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100dvh;
     }
 
-    .app {
-      max-width: 460px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .num {
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
-
-    /* Header & Account Switcher */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 4px 0 6px;
-    }
-
-    .switcher {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-      min-width: 0;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    }
-
-    .nav-arrow {
-      width: 30px;
-      height: 30px;
-      flex-shrink: 0;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-sec);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, transform 0.1s;
-    }
-
-    .nav-arrow:active {
-      transform: scale(0.9);
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text);
-    }
-
-    .nav-arrow:disabled {
-      opacity: 0.25;
+    /* Subtle ambient background glow */
+    .ambient-glow {
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      height: 280px;
+      background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.11) 0%, rgba(59, 130, 246, 0.05) 45%, transparent 75%);
       pointer-events: none;
+      z-index: 0;
     }
 
-    .switcher-center {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 0 2px;
-    }
-
-    .switcher-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      max-width: 100%;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
-    }
-
-    .status-dot.offline {
-      background: var(--text-muted);
-      box-shadow: none;
-    }
-
-    .status-dot.error {
-      background: var(--rose);
-      box-shadow: 0 0 8px rgba(244, 63, 94, 0.5);
-    }
-
-    .status-dot.loading {
-      background: var(--blue);
-      animation: pulse 1s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-
-    .account-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .account-sub {
-      font-size: 10px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text-sec);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, transform 0.1s;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.94);
-      background: var(--card-hover);
-      color: var(--text);
-    }
-
-    .icon-btn.spinning svg {
-      animation: spin 0.9s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Bento Cards */
-    .card {
+    .bento-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .bento-card-interactive:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .bento-card-interactive:active {
+      transform: scale(0.985);
+    }
+
+    /* Calendar day cell */
+    .day-cell {
       position: relative;
-      overflow: hidden;
-    }
-
-    .card-label {
-      font-size: 11px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .badge {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-sec);
-      text-transform: none;
-      letter-spacing: 0;
-    }
-
-    .badge.pos {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-    }
-
-    .badge.neg {
-      background: rgba(244, 63, 94, 0.14);
-      color: #fb7185;
-    }
-
-    .badge.warn {
-      background: rgba(245, 158, 11, 0.14);
-      color: #fbbf24;
-    }
-
-    /* Hero */
-    .hero-balance {
-      font-size: 34px;
-      font-weight: 700;
-      margin-top: 6px;
-      line-height: 1.1;
-    }
-
-    .hero-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 14px 0 12px;
-    }
-
-    .passive-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .passive-val {
-      font-size: 20px;
-      font-weight: 650;
-      color: #34d399;
-    }
-
-    .passive-label {
-      font-size: 12px;
-      color: var(--text-sec);
-    }
-
-    .passive-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      display: none;
-    }
-
-    /* Asset Allocation */
-    .alloc-bar {
-      display: flex;
-      height: 10px;
-      border-radius: 999px;
-      overflow: hidden;
-      gap: 3px;
-      margin-top: 12px;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .alloc-seg {
-      border-radius: 999px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .alloc-seg.bonds { background: var(--blue); }
-    .alloc-seg.etfs { background: var(--violet); }
-    .alloc-seg.shares { background: var(--emerald); }
-
-    .alloc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .alloc-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-    }
-
-    .alloc-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text-sec);
-    }
-
-    .alloc-right {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    .alloc-rub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .alloc-pct {
-      font-weight: 600;
-      color: var(--text);
-      min-width: 44px;
-      text-align: right;
-    }
-
-    /* 2x2 Grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .metric-val {
-      font-size: 24px;
-      font-weight: 650;
-      margin-top: 8px;
-      line-height: 1.15;
-    }
-
-    .metric-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .pos-text { color: #34d399; }
-    .neg-text { color: #fb7185; }
-
-    /* Risk Meter */
-    .risk-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-top: 8px;
-      margin-bottom: 14px;
-    }
-
-    .risk-score {
-      font-size: 26px;
-      font-weight: 700;
-    }
-
-    .risk-score span {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .risk-track-wrap {
-      position: relative;
-      padding: 6px 0;
-    }
-
-    .risk-zones {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      height: 10px;
-    }
-
-    .risk-zone {
-      border-radius: 999px;
-      opacity: 0.85;
-    }
-
-    .z1 { background: var(--emerald); }
-    .z2 { background: var(--lime); }
-    .z3 { background: var(--amber); }
-    .z4 { background: var(--orange); }
-    .z5 { background: var(--rose); }
-
-    .risk-dot {
-      position: absolute;
-      top: 50%;
-      left: 0%;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid var(--bg);
-      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 2px 10px rgba(0, 0, 0, 0.7);
-      transform: translate(-50%, -50%);
-      transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .risk-scale {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-
-    /* Per-issuer risks */
-    .bond-risk-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .bond-risk-row {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .bond-risk-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-    }
-
-    .bond-risk-name {
-      color: var(--text);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    .bond-risk-meta {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .bond-risk-ytm {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .bond-risk-pct {
-      font-weight: 650;
-      min-width: 44px;
-      text-align: right;
-    }
-
-    .bond-risk-bar-bg {
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      overflow: hidden;
-    }
-
-    .bond-risk-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Monthly Histogram */
-    .chart-wrap {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 5px;
-      align-items: end;
-      height: 132px;
-      padding-top: 18px;
-    }
-
-    .bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 100%;
-      justify-content: flex-end;
-      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
-    }
-
-    .bar-track {
-      width: 100%;
-      flex: 1;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .bar {
-      width: 100%;
-      min-height: 4px;
-      border-radius: 6px 6px 3px 3px;
-      background: rgba(255, 255, 255, 0.16);
-      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
-    }
-
-    .bar.current {
-      background: var(--blue);
-    }
-
-    .bar.active {
-      background: var(--emerald);
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
-    }
-
-    .bar-label {
-      font-size: 10px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .bar-col.is-active .bar-label {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .chart-selected {
-      font-size: 12px;
-      color: var(--text-sec);
-      font-weight: 600;
-    }
-
-    /* Fix vs Floater */
-    .split-bar {
-      display: flex;
-      height: 10px;
-      border-radius: 999px;
-      overflow: hidden;
-      gap: 3px;
-      margin-top: 12px;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .split-fix {
-      background: var(--blue);
-      border-radius: 999px;
-      transition: width 0.45s ease;
-    }
-
-    .split-float {
-      background: var(--violet);
-      border-radius: 999px;
-      transition: width 0.45s ease;
-    }
-
-    .split-legend {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 10px;
-      font-size: 12px;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-sec);
-    }
-
-    .dot-sm {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .legend-item strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    /* Bond Issuers List */
-    .issuers-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 14px 0 12px;
-    }
-
-    .issuers-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .issuer-row {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .issuer-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-    }
-
-    .issuer-name {
-      color: var(--text);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .issuer-rank {
-      font-size: 10px;
-      color: var(--text-muted);
-      font-weight: 600;
-      min-width: 14px;
-    }
-
-    .issuer-pct {
-      color: var(--text-sec);
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .issuer-row.is-top1 .issuer-pct {
-      color: var(--text);
-    }
-
-    .issuer-bar-bg {
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
+      user-select: none;
       overflow: hidden;
     }
 
-    .issuer-bar-fill {
-      height: 100%;
+    .day-cell:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .day-cell:active {
+      transform: scale(0.95);
+    }
+
+    .day-cell.is-selected {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.16) 0%, rgba(17, 17, 20, 0.96) 75%);
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+
+    .day-cell.is-today {
+      box-shadow: 0 0 0 1.5px var(--blue), 0 0 18px rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.7);
+    }
+
+    .day-cell.is-today.is-selected {
+      box-shadow: 0 0 0 1.5px var(--emerald), 0 0 18px rgba(16, 185, 129, 0.28);
+      border-color: rgba(16, 185, 129, 0.85);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.28);
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .issuer-row.is-top1 .issuer-bar-fill {
-      background: var(--blue);
+    /* Bottom sheet animation */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
     }
 
-    .issuers-empty {
-      font-size: 12px;
-      color: var(--text-muted);
-      padding: 6px 0 2px;
-      text-align: center;
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
     }
 
-    /* Toast / Error */
-    .banner {
-      display: none;
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 12px;
-      border: 1px solid rgba(244, 63, 94, 0.3);
-      background: rgba(244, 63, 94, 0.1);
-      color: #fda4af;
+    @media (min-width: 640px) {
+      .sheet-panel {
+        transform: translateY(20px) scale(0.98);
+        opacity: 0;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      }
+      .sheet-backdrop.open .sheet-panel {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
     }
 
-    .banner.show {
-      display: block;
+    /* Toast animation */
+    .toast-item {
+      animation: toastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
-      padding: 12px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 460px;
-      background: #131317;
-      border: 1px solid var(--border-strong);
-      border-radius: 24px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: env(safe-area-inset-bottom);
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 650;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field label {
-      font-size: 12px;
+    /* Filter pill active */
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
       color: var(--text-sec);
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+    .pill-btn.active {
+      background: rgba(250, 250, 250, 0.12);
+      border-color: rgba(250, 250, 250, 0.28);
+      color: var(--text);
     }
 
-    .field input {
-      width: 100%;
-      background: #09090b;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 11px 12px;
+    /* Segmented control */
+    .seg-btn {
+      color: var(--text-sec);
+      transition: all 0.2s ease;
+    }
+    .seg-btn.active {
+      background: #1f1f24;
       color: var(--text);
-      font-size: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Input styling */
+    .dark-input {
+      background: #0c0c0f;
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dark-input:focus {
       outline: none;
-    }
-
-    .field input:focus {
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .btn {
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn.primary {
-      background: #fafafa;
-      color: #09090b;
-      border-color: #fafafa;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
     }
   </style>
 </head>
-<body>
-  <div class="app">
-    <!-- Topbar with Account Arrow Switcher -->
-    <header class="topbar">
-      <div class="switcher">
-        <button id="prevAccBtn" class="nav-arrow" title="Предыдущий счет" aria-label="Предыдущий счет" disabled>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-        <div class="switcher-center">
-          <div class="switcher-title-row">
-            <div id="statusDot" class="status-dot offline"></div>
-            <div id="accountTitle" class="account-title">Нет подключения</div>
-          </div>
-          <div id="syncTime" class="account-sub">Нажмите ⚙ для ввода токена</div>
-        </div>
-        <button id="nextAccBtn" class="nav-arrow" title="Следующий счет" aria-label="Следующий счет" disabled>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
+<body class="selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <div class="ambient-glow"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- Main Mobile-First Container -->
+  <div class="relative z-10 max-w-lg mx-auto px-4 pt-5 pb-28 min-h-[100dvh] flex flex-col gap-4">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="mode-badge" class="hidden text-[10px] font-medium px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/25 shrink-0">ДЕМО</span>
+        <p id="cache-subtitle" class="text-[12px] text-zinc-400 leading-tight truncate">Т-Инвестиции · Ежедневный поток</p>
       </div>
 
-      <div class="actions">
-        <button id="refreshBtn" class="icon-btn" title="Обновить">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-sync" onclick="startSync()" title="Обновить кандидатов из API"
+          class="h-10 px-3.5 rounded-2xl bg-[#111114] hover:bg-[#16161a] border border-white/10 text-xs font-medium text-zinc-200 flex items-center gap-1.5 transition active:scale-95">
+          <svg id="sync-icon" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
           </svg>
+          <span class="hidden xs:inline sm:inline">Обновить</span>
         </button>
-        <button id="settingsBtn" class="icon-btn" title="Настройки">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        <button onclick="openSettings()" title="Настройки"
+          class="w-10 h-10 rounded-2xl bg-[#111114] hover:bg-[#16161a] border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition active:scale-95">
+          <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
         </button>
       </div>
     </header>
 
-    <div id="errorBanner" class="banner"></div>
+    <!-- Sync Progress Banner (Hidden by default) -->
+    <div id="sync-banner" class="hidden bento-card p-4 border-emerald-500/30">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span id="sync-status-text" class="text-xs font-medium text-zinc-200 truncate">Подключение к Т-Инвестициям...</span>
+        </div>
+        <button onclick="cancelSync()" class="text-[11px] font-medium text-zinc-400 hover:text-rose-400 px-2 py-0.5 rounded-lg bg-white/5 transition shrink-0">
+          Отмена
+        </button>
+      </div>
+      <div class="w-full h-1.5 bg-zinc-800/90 rounded-full overflow-hidden">
+        <div id="sync-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 rounded-full transition-all duration-200" style="width: 4%"></div>
+      </div>
+      <div class="flex justify-between items-center mt-1.5 text-[11px] text-zinc-500 tabular-nums">
+        <span id="sync-detail-left">Загрузка списка облигаций</span>
+        <span id="sync-detail-right">0%</span>
+      </div>
+    </div>
 
-    <!-- Hero: Total Balance + Monthly Passive Income (incl. TMON) -->
-    <section class="card">
-      <div class="card-label">
-        <span>Общий баланс</span>
-        <span id="accountBadge" class="badge">Портфель</span>
+    <!-- Bento Summary Widgets -->
+    <section class="grid grid-cols-2 gap-3">
+      <!-- Progress Widget -->
+      <div class="bento-card p-4 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-medium text-zinc-400">Закрыто дней</span>
+          <span id="stat-percent" class="text-[11px] font-semibold text-emerald-400 tabular-nums">0%</span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1 tabular-nums">
+            <span id="stat-closed" class="text-2xl font-bold tracking-tight text-white">0</span>
+            <span class="text-sm text-zinc-500 font-medium">/ 30</span>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-800/90 rounded-full overflow-hidden mt-2.5">
+            <div id="stat-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
       </div>
-      <div id="totalBalance" class="hero-balance num">— ₽</div>
-      <div class="hero-divider"></div>
-      <div class="passive-row">
-        <span class="passive-label">Ожидаемый пассивный доход / мес</span>
-        <span id="passiveIncome" class="passive-val num">— ₽</span>
-      </div>
-      <div id="tmonSub" class="passive-sub num"></div>
+
+      <!-- Today Widget -->
+      <button id="today-widget" onclick="openTodayModal()" class="bento-card bento-card-interactive p-4 flex flex-col justify-between gap-2 text-left">
+        <div class="flex items-center justify-between w-full">
+          <span class="text-[12px] font-medium text-zinc-400">Сегодня</span>
+          <span id="today-dot" class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>
+        </div>
+        <div>
+          <div id="today-date-label" class="text-[17px] font-semibold tracking-tight text-white leading-tight">--</div>
+          <div id="today-status-label" class="text-[11px] text-zinc-400 mt-1 truncate">Нажмите для подбора</div>
+        </div>
+      </button>
     </section>
 
-    <!-- Yields 2x2 -->
-    <section class="grid-2">
-      <div class="card">
-        <div class="card-label">Средняя YTM</div>
-        <div id="avgYtm" class="metric-val num">—%</div>
-        <div class="metric-sub">К погашению</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Купонная</div>
-        <div id="avgCoupon" class="metric-val num">—%</div>
-        <div class="metric-sub">Средняя</div>
-      </div>
-      <div class="card">
-        <div class="card-label">
-          <span>Ключевая ставка</span>
-          <span id="ksSource" class="badge">ЦБ РФ</span>
+    <!-- Onboarding / No Data Callout (Shown when cache is empty) -->
+    <section id="empty-callout" class="hidden bento-card p-4 border-white/10 bg-gradient-to-br from-[#141418] to-[#101013]">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4.5 h-4.5 text-amber-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
         </div>
-        <div id="keyRateVal" class="metric-val num">—%</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Обгон КС</div>
-        <div id="spreadKs" class="metric-val num">—%</div>
-      </div>
-    </section>
-
-    <!-- Asset Allocation: Bonds, Funds, Stocks -->
-    <section class="card">
-      <div class="card-label">
-        <span>Распределение активов</span>
-      </div>
-      <div class="alloc-bar">
-        <div id="allocBarBonds" class="alloc-seg bonds" style="width: 0%;"></div>
-        <div id="allocBarEtfs" class="alloc-seg etfs" style="width: 0%;"></div>
-        <div id="allocBarShares" class="alloc-seg shares" style="width: 0%;"></div>
-      </div>
-      <div class="alloc-list num">
-        <div class="alloc-row">
-          <div class="alloc-left">
-            <span class="dot-sm" style="background: var(--blue);"></span>
-            <span>Облигации</span>
-          </div>
-          <div class="alloc-right">
-            <span id="allocRubBonds" class="alloc-rub">— ₽</span>
-            <span id="allocPctBonds" class="alloc-pct">—%</span>
-          </div>
-        </div>
-        <div class="alloc-row">
-          <div class="alloc-left">
-            <span class="dot-sm" style="background: var(--violet);"></span>
-            <span>Фонды</span>
-          </div>
-          <div class="alloc-right">
-            <span id="allocRubEtfs" class="alloc-rub">— ₽</span>
-            <span id="allocPctEtfs" class="alloc-pct">—%</span>
-          </div>
-        </div>
-        <div class="alloc-row">
-          <div class="alloc-left">
-            <span class="dot-sm" style="background: var(--emerald);"></span>
-            <span>Акции</span>
-          </div>
-          <div class="alloc-right">
-            <span id="allocRubShares" class="alloc-rub">— ₽</span>
-            <span id="allocPctShares" class="alloc-pct">—%</span>
+        <div class="flex-1 min-w-0">
+          <h2 class="text-sm font-semibold text-zinc-100">Загрузите кандидатов для календаря</h2>
+          <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+            Укажите read-only токен Т-Инвестиций в настройках, чтобы загрузить реальные рублёвые облигации (12 купонов/год, без амортизации), или попробуйте демо-данные.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button onclick="openSettings()" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition active:scale-95">
+              Ввести токен
+            </button>
+            <button onclick="loadDemoData()" class="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-zinc-200 text-xs font-medium transition active:scale-95">
+              Загрузить демо-данные
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Portfolio Risk Meter + Per-Issuer Risks -->
-    <section class="card">
-      <div class="card-label">
-        <span>Риск портфеля</span>
-        <span id="riskZoneBadge" class="badge">—</span>
-      </div>
-      <div class="risk-header">
-        <div id="riskScore" class="risk-score num">— <span>/ 100</span></div>
-        <span id="penaltyBadge" class="badge warn" style="display:none;">Штраф конц. +0</span>
-      </div>
-      <div class="risk-track-wrap">
-        <div class="risk-zones">
-          <div class="risk-zone z1"></div>
-          <div class="risk-zone z2"></div>
-          <div class="risk-zone z3"></div>
-          <div class="risk-zone z4"></div>
-          <div class="risk-zone z5"></div>
-        </div>
-        <div id="riskDot" class="risk-dot" style="left: 0%;"></div>
-      </div>
-      <div class="risk-scale num">
-        <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
-      </div>
+    <!-- View Switcher (Segmented Control) -->
+    <div class="p-1 rounded-2xl bg-[#111114] border border-white/[0.08] grid grid-cols-2 gap-1">
+      <button id="tab-calendar" onclick="switchTab('calendar')" class="seg-btn active py-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18"/></svg>
+        Календарь (1–30)
+      </button>
+      <button id="tab-portfolio" onclick="switchTab('portfolio')" class="seg-btn py-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Портфель (<span id="tab-portfolio-count" class="tabular-nums">0</span>)
+      </button>
+    </div>
 
-      <div class="issuers-divider"></div>
-
-      <div class="card-label">
-        <span>Риски по эмитентам</span>
-        <span id="issuerRisksCountBadge" class="badge">0</span>
-      </div>
-      <div id="issuerRisksList" class="bond-risk-list">
-        <div class="issuers-empty">Нет данных</div>
-      </div>
-    </section>
-
-    <!-- Monthly Payouts Histogram -->
-    <section class="card">
-      <div class="card-label">
-        <span>Выплаты по месяцам</span>
-        <span id="chartSelected" class="chart-selected num">—</span>
-      </div>
-      <div id="histogram" class="chart-wrap"></div>
-    </section>
-
-    <!-- Bonds Structure & Full Issuers List -->
-    <section class="card">
-      <div class="card-label">
-        <span>Структура облигаций</span>
-        <span class="badge">Без акций и фондов</span>
-      </div>
-
-      <div class="split-bar">
-        <div id="barFix" class="split-fix" style="width: 0%;"></div>
-        <div id="barFloat" class="split-float" style="width: 0%;"></div>
-      </div>
-      <div class="split-legend num">
-        <div class="legend-item">
-          <span class="dot-sm" style="background: var(--blue);"></span>
-          Фикс <strong id="fixPct">—%</strong>
-        </div>
-        <div class="legend-item">
-          Флоатеры <strong id="floatPct">—%</strong>
-          <span class="dot-sm" style="background: var(--violet);"></span>
+    <!-- VIEW 1: 30-Day Calendar Bento Grid -->
+    <main id="view-calendar" class="flex flex-col gap-3">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-medium text-zinc-400">Числа месяца</span>
+        <div class="flex items-center gap-3 text-[11px] text-zinc-500">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Выбрано</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Сегодня</span>
         </div>
       </div>
 
-      <div class="issuers-divider"></div>
+      <!-- 5x6 Grid for Days 1–30 -->
+      <div id="calendar-grid" class="grid grid-cols-5 gap-2 sm:gap-2.5"></div>
+    </main>
 
-      <div class="card-label">
-        <span>Эмитенты облигаций</span>
-        <span id="issuersCountBadge" class="badge">0</span>
+    <!-- VIEW 2: Assembled Portfolio List -->
+    <main id="view-portfolio" class="hidden flex flex-col gap-3">
+      <!-- Portfolio Stats Bar -->
+      <div class="bento-card p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] text-zinc-400 font-medium">Сумма купонов (по 1 шт.)</div>
+          <div id="portfolio-total-coupon" class="text-xl font-bold text-emerald-400 tabular-nums mt-0.5">0.00 ₽</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyAllPortfolioTickers()" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-zinc-200 transition active:scale-95">
+            Копировать все
+          </button>
+        </div>
       </div>
-      <div id="issuersList" class="issuers-list">
-        <div class="issuers-empty">Нет данных</div>
-      </div>
-    </section>
+
+      <div id="portfolio-list" class="flex flex-col gap-2.5"></div>
+    </main>
+
   </div>
 
-  <!-- Settings Modal -->
-  <div id="modalBackdrop" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-title">
-        <span>Настройки API</span>
-        <button id="closeModalBtn" class="icon-btn" style="width:30px;height:30px;">✕</button>
+  <!-- MODAL 1: Day Details & Candidate Picker (Bottom Sheet) -->
+  <div id="day-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="handleBackdropClick(event, 'day-modal')">
+    <div class="sheet-panel w-full sm:max-w-lg max-h-[90dvh] bg-[#0e0e11] border-t sm:border border-white/10 rounded-t-[26px] sm:rounded-[24px] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Drag Handle (mobile visual cue) -->
+      <div class="flex justify-center pt-2.5 pb-1 sm:hidden">
+        <div class="w-10 h-1 rounded-full bg-white/15"></div>
       </div>
-      <div class="field">
-        <label for="tokenInput">Read-only токен Т-Инвестиций</label>
-        <input id="tokenInput" type="password" placeholder="t.XXXXXXXX..." autocomplete="off" />
+
+      <!-- Sheet Header -->
+      <div class="px-5 pt-3 pb-3 border-b border-white/[0.07] flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="day-modal-title" class="text-base font-semibold text-white">1 число</h2>
+            <span id="day-modal-today-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">Сегодня</span>
+          </div>
+          <p id="day-modal-subtitle" class="text-xs text-zinc-400 mt-0.5">Подходящие облигации</p>
+        </div>
+        <button onclick="closeModal('day-modal')" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <div class="field">
-        <label for="ksInput">Ключевая ставка ЦБ (резерв, %)</label>
-        <input id="ksInput" type="number" step="0.25" value="14.0" />
+
+      <!-- Selected Bond Banner (if day is closed) -->
+      <div id="day-selected-box" class="hidden px-5 pt-3">
+        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Выбрано на этот день</div>
+            <div id="day-selected-name" class="text-sm font-semibold text-white truncate mt-0.5"></div>
+            <div id="day-selected-meta" class="text-[11px] text-emerald-200/75 mt-0.5 tabular-nums"></div>
+          </div>
+          <button onclick="clearSelectedForCurrentDay()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/25 text-rose-300 text-xs font-medium shrink-0 transition active:scale-95">
+            Убрать
+          </button>
+        </div>
       </div>
-      <div class="btn-row">
-        <button id="saveBtn" class="btn primary">Сохранить и обновить</button>
+
+      <!-- Search & Filters -->
+      <div class="px-5 pt-3 pb-3 border-b border-white/[0.06] flex flex-col gap-2.5">
+        <div class="relative">
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="candidate-search" type="text" placeholder="Поиск по названию, тикеру или ISIN..." oninput="renderDayCandidates()"
+            class="dark-input w-full pl-9 pr-3.5 py-2 rounded-xl text-xs placeholder:text-zinc-500" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <!-- Coupon Type Filter -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <span class="text-[11px] text-zinc-500 mr-1 shrink-0">Купон:</span>
+            <button data-filter-type="all" onclick="setCouponTypeFilter('all')" class="pill-btn active text-[11px] font-medium px-2.5 py-1 rounded-lg shrink-0">Все</button>
+            <button data-filter-type="fixed" onclick="setCouponTypeFilter('fixed')" class="pill-btn text-[11px] font-medium px-2.5 py-1 rounded-lg shrink-0">Фикс</button>
+            <button data-filter-type="floater" onclick="setCouponTypeFilter('floater')" class="pill-btn text-[11px] font-medium px-2.5 py-1 rounded-lg shrink-0">Флоатер</button>
+          </div>
+          <!-- Risk Filter -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <span class="text-[11px] text-zinc-500 mr-1 shrink-0">Риск:</span>
+            <button data-filter-risk="all" onclick="setRiskFilter('all')" class="pill-btn active text-[11px] font-medium px-2.5 py-1 rounded-lg shrink-0">Все</button>
+            <button data-filter-risk="LOW" onclick="setRiskFilter('LOW')" class="pill-btn text-[11px] font-medium px-2.5 py-1 rounded-lg shrink-0">Низкий</button>
+            <button data-filter-risk="MODERATE" onclick="setRiskFilter('MODERATE')" class="pill-btn text-[11px] font-medium px-2.5 py-1 rounded-lg shrink-0">Средний</button>
+            <button data-filter-risk="HIGH" onclick="setRiskFilter('HIGH')" class="pill-btn text-[11px] font-medium px-2.5 py-1 rounded-lg shrink-0">Высокий</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Candidates List -->
+      <div id="day-candidates-list" class="flex-1 overflow-y-auto px-5 py-3 flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Settings (Bottom Sheet) -->
+  <div id="settings-modal" class="sheet-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="handleBackdropClick(event, 'settings-modal')">
+    <div class="sheet-panel w-full sm:max-w-md max-h-[90dvh] bg-[#0e0e11] border-t sm:border border-white/10 rounded-t-[26px] sm:rounded-[24px] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex justify-center pt-2.5 pb-1 sm:hidden">
+        <div class="w-10 h-1 rounded-full bg-white/15"></div>
+      </div>
+
+      <div class="px-5 pt-3 pb-3 border-b border-white/[0.07] flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-white">Настройки API</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Сохраняются локально в браузере</p>
+        </div>
+        <button onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex flex-col gap-4">
+        <!-- Token Field -->
+        <div>
+          <label for="input-token" class="block text-xs font-medium text-zinc-300 mb-1.5">Токен Т-Инвестиций (read-only)</label>
+          <div class="relative">
+            <input id="input-token" type="password" placeholder="t.xxxxxxxxxxxxxxxxxxxx" autocomplete="off"
+              class="dark-input w-full pl-3.5 pr-10 py-2.5 rounded-xl text-xs font-mono" />
+            <button type="button" onclick="toggleTokenVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 p-1">
+              <svg id="eye-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-zinc-500 mt-1.5 leading-relaxed">
+            Создайте токен только для чтения в личном кабинете Т-Инвестиций → Настройки → Токены T-Invest API.
+          </p>
+        </div>
+
+        <!-- Only Fixed Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#131317] border border-white/[0.07] cursor-pointer">
+          <div>
+            <div class="text-xs font-medium text-zinc-200">Только фиксированный купон</div>
+            <div class="text-[11px] text-zinc-500 mt-0.5">Фильтр <code class="text-zinc-400">floatingCouponFlag == false</code> при загрузке</div>
+          </div>
+          <input id="input-only-fixed" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+        </label>
+
+        <!-- Sandbox Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#131317] border border-white/[0.07] cursor-pointer">
+          <div>
+            <div class="text-xs font-medium text-zinc-200">Режим песочницы (Sandbox)</div>
+            <div class="text-[11px] text-zinc-500 mt-0.5">Использовать <code class="text-zinc-400">sandbox-invest-public-api.tbank.ru</code></div>
+          </div>
+          <input id="input-sandbox" type="checkbox" class="w-4 h-4 accent-blue-500 rounded cursor-pointer" />
+        </label>
+
+        <!-- Save & Load Buttons -->
+        <div class="flex flex-col gap-2 pt-1">
+          <button onclick="saveSettings(true)" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs transition active:scale-[0.98]">
+            Сохранить и загрузить кандидатов
+          </button>
+          <button onclick="saveSettings(false)" class="w-full py-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-zinc-200 font-medium text-xs transition active:scale-[0.98]">
+            Только сохранить
+          </button>
+        </div>
+
+        <!-- Maintenance Actions -->
+        <div class="pt-3 border-t border-white/[0.07] flex items-center justify-between gap-2">
+          <button onclick="loadDemoData(); closeModal('settings-modal');" class="text-xs font-medium text-violet-400 hover:text-violet-300 transition">
+            Демо-данные
+          </button>
+          <div class="flex items-center gap-3">
+            <button onclick="clearCache()" class="text-xs font-medium text-zinc-400 hover:text-zinc-200 transition">
+              Сбросить кеш
+            </button>
+            <button onclick="clearPortfolio()" class="text-xs font-medium text-rose-400 hover:text-rose-300 transition">
+              Очистить портфель
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const API_BASE = 'https://invest-public-api.tbank.ru/rest';
-    const ETF_RISK = { TMON: 5, TOFZ: 20, TBRU: 35, TGLD: 50, TMOS: 70 };
-    const MONTHS = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
-    const MONTHS_SHORT = ['Я', 'Ф', 'М', 'А', 'М', 'И', 'И', 'А', 'С', 'О', 'Н', 'Д'];
-
-    const LS = {
-      token: 'ti_token',
-      activeViewId: 'ti_active_view_id',
-      ksFallback: 'ti_ks_fallback',
-      cacheViews: 'ti_cached_views_v5'
+    /* =========================================================================
+     * CONSTANTS & STORAGE KEYS
+     * ========================================================================= */
+    const STORAGE_KEYS = {
+      SETTINGS: 'tinvest_coupon30_settings_v1',
+      CACHE: 'tinvest_coupon30_cache_v1',
+      PORTFOLIO: 'tinvest_coupon30_portfolio_v1',
     };
 
-    const $ = (id) => document.getElementById(id);
-    const clamp = (min, max, v) => Math.max(min, Math.min(max, v));
-    const toNum = (q) => q ? Number(q.units || 0) + Number(q.nano || 0) / 1e9 : 0;
+    const API_PROD_BASE = 'https://invest-public-api.tbank.ru/rest';
+    const API_SANDBOX_BASE = 'https://sandbox-invest-public-api.tbank.ru/rest';
 
-    const fmtRub = (v) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v)) + ' ₽';
-    const fmtPct = (v, sign = false) => (sign && v > 0 ? '+' : '') + v.toFixed(2).replace('.', ',') + '%';
+    const ENDPOINT_BONDS = '/tinkoff.public.invest.api.contract.v1.InstrumentsService/Bonds';
+    const ENDPOINT_COUPONS = '/tinkoff.public.invest.api.contract.v1.InstrumentsService/GetBondCoupons';
 
-    // Escape HTML to safely render issuer and instrument names from API
-    function escHtml(str) {
+    /* =========================================================================
+     * APPLICATION STATE
+     * ========================================================================= */
+    let settings = {
+      token: '',
+      onlyFixedOnFetch: true,
+      useSandbox: false,
+    };
+
+    // cache = { updatedAt: ISOString, isDemo: boolean, totalScanned: number, bondsByDay: { "1": [...], ... } }
+    let cache = null;
+
+    // portfolio = { "1": { uid, ticker, isin, name, floatingCouponFlag, riskLevel, maturityDate, couponAmount, couponDate }, ... }
+    let portfolio = {};
+
+    let currentTab = 'calendar';
+    let activeDay = null;
+    let filterCouponType = 'all'; // 'all' | 'fixed' | 'floater'
+    let filterRisk = 'all';       // 'all' | 'LOW' | 'MODERATE' | 'HIGH'
+
+    let syncAbortController = null;
+    let isSyncing = false;
+
+    /* =========================================================================
+     * UTILITIES
+     * ========================================================================= */
+    function getTodayInfo() {
+      const now = new Date();
+      const day = now.getDate();
+      const formatted = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+      return { now, day, calendarDay: Math.min(day, 30), formatted };
+    }
+
+    function moneyToNumber(moneyValue) {
+      if (!moneyValue) return 0;
+      const units = Number(moneyValue.units || 0);
+      const nano = Number(moneyValue.nano || 0);
+      return units + nano / 1e9;
+    }
+
+    function formatRub(val) {
+      if (val === null || val === undefined || isNaN(val) || val <= 0) return '—';
+      return val.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+    }
+
+    function formatDateRU(isoStr) {
+      if (!isoStr) return '—';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function normalizeRisk(riskLevel) {
+      if (!riskLevel) return 'MODERATE';
+      const upper = String(riskLevel).toUpperCase();
+      if (upper.includes('LOW')) return 'LOW';
+      if (upper.includes('HIGH')) return 'HIGH';
+      if (upper.includes('MODERATE') || upper.includes('MEDIUM')) return 'MODERATE';
+      return 'MODERATE';
+    }
+
+    function getRiskBadge(risk) {
+      const norm = normalizeRisk(risk);
+      if (norm === 'LOW') {
+        return { label: 'Низкий риск', short: 'Низкий', cls: 'bg-emerald-500/12 text-emerald-400 border-emerald-500/25' };
+      }
+      if (norm === 'HIGH') {
+        return { label: 'Высокий риск', short: 'Высокий', cls: 'bg-rose-500/12 text-rose-400 border-rose-500/25' };
+      }
+      return { label: 'Средний риск', short: 'Средний', cls: 'bg-amber-500/12 text-amber-400 border-amber-500/25' };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'border-emerald-500/35 bg-[#111916]/95 text-emerald-200',
+        error: 'border-rose-500/35 bg-[#1b1114]/95 text-rose-200',
+        info: 'border-white/15 bg-[#16161b]/95 text-zinc-100',
+      };
+      el.className = `toast-item pointer-events-auto px-4 py-2.5 rounded-2xl border backdrop-blur-md text-xs font-medium shadow-xl flex items-center justify-between gap-2 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    /**
+     * Reliable clipboard copy compatible with iFrame & mobile browsers
+     */
+    function copyToClipboard(text, label = 'Скопировано') {
+      if (!text) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(`${label}: ${text}`, 'success');
+          return;
+        }
+      } catch (err) {
+        // Fallback below
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(`${label}: ${text}`, 'success'))
+          .catch(() => showToast('Не удалось скопировать', 'error'));
+      } else {
+        showToast('Не удалось скопировать', 'error');
+      }
+    }
+
+    function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -1051,845 +669,802 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Нормализация тикера ETF (убираем суффикс @ у фондов Т-Капитала, например TMON@ -> TMON)
-    function normalizeEtfTicker(ticker) {
-      return String(ticker || '').trim().toUpperCase().replace(/@.*$/, '');
+    /* =========================================================================
+     * STORAGE LOAD / SAVE
+     * ========================================================================= */
+    function loadFromStorage() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (s) settings = { ...settings, ...JSON.parse(s) };
+      } catch (e) { console.warn('Settings load error', e); }
+
+      try {
+        const c = localStorage.getItem(STORAGE_KEYS.CACHE);
+        if (c) cache = JSON.parse(c);
+      } catch (e) { console.warn('Cache load error', e); }
+
+      try {
+        const p = localStorage.getItem(STORAGE_KEYS.PORTFOLIO);
+        if (p) portfolio = JSON.parse(p);
+      } catch (e) { console.warn('Portfolio load error', e); }
     }
 
-    // Объединяем суверенные выпуски РФ (ОФЗ, Минфин, Russia, Russia2028 и т.п.) в одного эмитента
-    function normalizeIssuer(rawName, bondName) {
-      const name = (rawName || '').trim();
-      const bName = (bondName || '').trim();
-      const ofzRe = /(^|[^а-яёa-z0-9])офз($|[^а-яёa-z0-9])/i;
-      const rusRe = /^(russia|россия)([\s\-_]?\d{2,4})?(\s|$)/i;
-      const isSovereign =
-        rusRe.test(name) ||
-        rusRe.test(bName) ||
-        ofzRe.test(name) ||
-        ofzRe.test(bName) ||
-        /минфин/i.test(name) ||
-        /минфин/i.test(bName) ||
-        /^российская федерация$/i.test(name);
-
-      if (isSovereign) return 'ОФЗ';
-      return name || bName.split(' ')[0] || 'Другой';
+    function persistSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      } catch (e) { showToast('Ошибка сохранения настроек', 'error'); }
     }
 
-    // Плавная нелинейная оценка риска облигации (0..100%)
-    function calcBondRisk({ issuer, ytm, keyRate, pricePct }) {
-      const spread = Math.max(0, ytm - keyRate);
-
-      // Суверенные ОФЗ: дисконт к номиналу — это дюрация, а не риск дефолта
-      if (issuer === 'ОФЗ') {
-        return clamp(5, 25, 10 + spread * 1.5);
-      }
-
-      // Корпоративные облигации: логарифмическая шкала спреда к КС
-      const spreadRisk = 82 * (Math.log(1 + spread / 4) / Math.log(1 + 120 / 4));
-      // Дополнительный штраф только при глубоком дисконте ниже 80% от номинала
-      const distressedPenalty = Math.min(8, Math.max(0, 80 - pricePct) * 0.15);
-
-      return clamp(12, 99, 15 + spreadRisk + distressedPenalty);
+    function persistCache() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(cache));
+      } catch (e) { showToast('Не удалось сохранить кеш (лимит памяти)', 'error'); }
     }
 
-    // State for multi-account views
-    let views = [];
-    let currentViewIdx = 0;
-    let currentMonthsData = new Array(12).fill(0);
-    let selectedMonth = new Date().getMonth();
-
-    // Concurrency helper to respect T-Invest API rate limits
-    async function mapPool(items, limit, fn) {
-      const res = new Array(items.length);
-      let idx = 0;
-      const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-        while (idx < items.length) {
-          const i = idx++;
-          res[i] = await fn(items[i], i);
-        }
-      });
-      await Promise.all(workers);
-      return res;
+    function persistPortfolio() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PORTFOLIO, JSON.stringify(portfolio));
+      } catch (e) { showToast('Ошибка сохранения портфеля', 'error'); }
     }
 
-    async function tApi(serviceMethod, body, token) {
-      const r = await fetch(`${API_BASE}/tinkoff.public.invest.api.contract.v1.${serviceMethod}`, {
+    /* =========================================================================
+     * T-INVEST REST API INTEGRATION
+     * ========================================================================= */
+    async function tInvestPost(endpoint, body, signal) {
+      const base = settings.useSandbox ? API_SANDBOX_BASE : API_PROD_BASE;
+      const res = await fetch(base + endpoint, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${settings.token.trim()}`,
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          'Accept': 'application/json',
         },
-        body: JSON.stringify(body || {})
+        body: JSON.stringify(body),
+        signal,
       });
-      if (!r.ok) {
-        const errText = await r.text().catch(() => '');
-        throw new Error(`API ${serviceMethod}: ${r.status} ${errText.slice(0, 120)}`);
+
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('AUTH_ERROR');
       }
-      return r.json();
+      if (res.status === 429) {
+        throw new Error('RATE_LIMIT');
+      }
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+      }
+      return res.json();
     }
 
-    // Fetch CBR Key Rate via SOAP KeyRateXML
-    async function fetchCbrKeyRate(fallback) {
+    async function fetchCouponsWithRetry(instrumentId, fromIso, toIso, signal, attempt = 0) {
       try {
-        const now = new Date();
-        const from = new Date(now.getTime() - 14 * 86400000);
-        const xml = `<?xml version="1.0" encoding="utf-8"?>
-          <soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xmlns:xsd="http://www.w3.org/2001/XMLSchema"
-                         xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
-            <soap:Body>
-              <KeyRateXML xmlns="http://web.cbr.ru/">
-                <fromDate>${from.toISOString()}</fromDate>
-                <ToDate>${now.toISOString()}</ToDate>
-              </KeyRateXML>
-            </soap:Body>
-          </soap:Envelope>`;
-        const r = await fetch('https://www.cbr.ru/DailyInfoWebServ/DailyInfo.asmx', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'text/xml; charset=utf-8',
-            'SOAPAction': '"http://web.cbr.ru/KeyRateXML"'
-          },
-          body: xml
-        });
-        if (!r.ok) throw new Error('CBR HTTP ' + r.status);
-        const text = await r.text();
-        const matches = [...text.matchAll(/<Rate>([\d.,]+)<\/Rate>/g)];
-        if (matches.length > 0) {
-          const rate = parseFloat(matches[0][1].replace(',', '.'));
-          if (!isNaN(rate) && rate > 0) return { rate, source: 'ЦБ РФ' };
+        return await tInvestPost(ENDPOINT_COUPONS, {
+          instrumentId,
+          from: fromIso,
+          to: toIso,
+        }, signal);
+      } catch (err) {
+        if (err.name === 'AbortError') throw err;
+        if (err.message === 'RATE_LIMIT' && attempt < 4) {
+          const waitMs = 1200 * (attempt + 1);
+          await new Promise(r => setTimeout(r, waitMs));
+          return fetchCouponsWithRetry(instrumentId, fromIso, toIso, signal, attempt + 1);
         }
-      } catch (_) {}
-      return { rate: fallback, source: 'вручную' };
-    }
-
-    // XIRR via bisection (returns annual yield in %)
-    function calcXirrPct(cashflows) {
-      if (cashflows.length < 2) return 0;
-      const t0 = cashflows[0].date.getTime();
-      const npv = (r) => cashflows.reduce((sum, cf) => {
-        const years = (cf.date.getTime() - t0) / (365.25 * 86400000);
-        return sum + cf.amount / Math.pow(1 + r, years);
-      }, 0);
-
-      let lo = -0.9, hi = 3.0;
-      if (npv(lo) * npv(hi) > 0) return 0;
-      for (let i = 0; i < 60; i++) {
-        const mid = (lo + hi) / 2;
-        if (npv(mid) > 0) lo = mid; else hi = mid;
+        return { events: [] };
       }
-      return ((lo + hi) / 2) * 100;
     }
 
-    // Stock volatility -> risk 60..95
-    function calcStockRisk(candles) {
-      if (!candles || candles.length < 10) return 75;
-      const closes = candles.map(c => toNum(c.close)).filter(v => v > 0);
-      if (closes.length < 10) return 75;
-      const rets = [];
-      for (let i = 1; i < closes.length; i++) {
-        rets.push(Math.log(closes[i] / closes[i - 1]));
+    function updateSyncUI(visible, statusText = '', leftText = '', percent = 0) {
+      const banner = document.getElementById('sync-banner');
+      const syncIcon = document.getElementById('sync-icon');
+      if (visible) {
+        banner.classList.remove('hidden');
+        syncIcon.classList.add('animate-spin');
+        document.getElementById('sync-status-text').textContent = statusText;
+        document.getElementById('sync-detail-left').textContent = leftText;
+        document.getElementById('sync-detail-right').textContent = `${Math.round(percent)}%`;
+        document.getElementById('sync-progress-bar').style.width = `${Math.max(4, Math.min(100, percent))}%`;
+      } else {
+        banner.classList.add('hidden');
+        syncIcon.classList.remove('animate-spin');
       }
-      const mean = rets.reduce((a, b) => a + b, 0) / rets.length;
-      const variance = rets.reduce((a, r) => a + (r - mean) ** 2, 0) / (rets.length - 1);
-      const annVolPct = Math.sqrt(variance) * Math.sqrt(252) * 100;
-      return clamp(60, 95, 60 + ((annVolPct - 15) / 60) * 35);
     }
 
-    function riskZoneLabel(score) {
-      if (score < 20) return { text: 'Низкий', cls: 'pos' };
-      if (score < 40) return { text: 'Умеренный', cls: 'pos' };
-      if (score < 60) return { text: 'Средний', cls: 'warn' };
-      if (score < 80) return { text: 'Повышенный', cls: 'warn' };
-      return { text: 'Высокий', cls: 'neg' };
+    function cancelSync() {
+      if (syncAbortController) {
+        syncAbortController.abort();
+        syncAbortController = null;
+      }
+      isSyncing = false;
+      updateSyncUI(false);
+      showToast('Загрузка отменена', 'info');
     }
 
-    function riskColor(score) {
-      if (score < 20) return 'var(--emerald)';
-      if (score < 40) return 'var(--lime)';
-      if (score < 60) return 'var(--amber)';
-      if (score < 80) return 'var(--orange)';
-      return 'var(--rose)';
-    }
-
-    function renderHistogram(months) {
-      currentMonthsData = months;
-      const maxVal = Math.max(...months, 1);
-      const curMonth = new Date().getMonth();
-      const wrap = $('histogram');
-      wrap.innerHTML = '';
-
-      months.forEach((val, idx) => {
-        const col = document.createElement('div');
-        col.className = 'bar-col' + (idx === selectedMonth ? ' is-active' : '');
-        const pct = Math.max(4, Math.round((val / maxVal) * 100));
-        const barCls = idx === selectedMonth ? 'bar active' : (idx === curMonth ? 'bar current' : 'bar');
-
-        col.innerHTML = `
-          <div class="bar-track"><div class="${barCls}" style="height:${val > 0 ? pct : 4}%"></div></div>
-          <span class="bar-label">${MONTHS_SHORT[idx]}</span>
-        `;
-        col.addEventListener('click', () => {
-          selectedMonth = idx;
-          renderHistogram(currentMonthsData);
-        });
-        wrap.appendChild(col);
-      });
-
-      $('chartSelected').textContent = `${MONTHS[selectedMonth]}: ${fmtRub(months[selectedMonth] || 0)}`;
-    }
-
-    function renderAllocation(alloc) {
-      const hasAssets = alloc && alloc.total > 0;
-      $('allocBarBonds').style.width = hasAssets ? `${alloc.bondsPct}%` : '0%';
-      $('allocBarEtfs').style.width = hasAssets ? `${alloc.etfsPct}%` : '0%';
-      $('allocBarShares').style.width = hasAssets ? `${alloc.sharesPct}%` : '0%';
-
-      $('allocRubBonds').textContent = hasAssets ? fmtRub(alloc.bondsVal) : '— ₽';
-      $('allocRubEtfs').textContent = hasAssets ? fmtRub(alloc.etfsVal) : '— ₽';
-      $('allocRubShares').textContent = hasAssets ? fmtRub(alloc.sharesVal) : '— ₽';
-
-      $('allocPctBonds').textContent = hasAssets ? `${alloc.bondsPct.toFixed(1).replace('.', ',')}%` : '—%';
-      $('allocPctEtfs').textContent = hasAssets ? `${alloc.etfsPct.toFixed(1).replace('.', ',')}%` : '—%';
-      $('allocPctShares').textContent = hasAssets ? `${alloc.sharesPct.toFixed(1).replace('.', ',')}%` : '—%';
-    }
-
-    function renderIssuerRisks(issuerRisks) {
-      const wrap = $('issuerRisksList');
-      const countBadge = $('issuerRisksCountBadge');
-      if (!issuerRisks || !issuerRisks.length) {
-        countBadge.textContent = '0';
-        wrap.innerHTML = '<div class="issuers-empty">Облигаций на этом счете нет</div>';
+    /**
+     * Loads RUB bonds with couponQuantityPerYear == 12, amortizationFlag == false,
+     * and (by default) floatingCouponFlag == false, then fetches upcoming coupons
+     * including today's date reliably across timezones.
+     */
+    async function startSync() {
+      if (isSyncing) return;
+      if (!settings.token || !settings.token.trim()) {
+        openSettings();
+        showToast('Сначала введите токен Т-Инвестиций', 'info');
         return;
       }
 
-      countBadge.textContent = String(issuerRisks.length);
-      wrap.innerHTML = issuerRisks.map((item) => {
-        const color = riskColor(item.risk);
-        const width = clamp(2, 100, item.risk);
+      isSyncing = true;
+      syncAbortController = new AbortController();
+      const { signal } = syncAbortController;
+
+      updateSyncUI(true, 'Загрузка списка облигаций...', 'InstrumentsService/Bonds', 8);
+
+      try {
+        const bondsResp = await tInvestPost(ENDPOINT_BONDS, {
+          instrumentStatus: 'INSTRUMENT_STATUS_BASE',
+        }, signal);
+
+        const allBonds = Array.isArray(bondsResp.instruments) ? bondsResp.instruments : [];
+
+        // Filter candidates per specification
+        const nowTime = Date.now();
+        const filtered = allBonds.filter(b => {
+          const isRub = String(b.currency || '').toLowerCase() === 'rub';
+          const isMonthly = Number(b.couponQuantityPerYear) === 12;
+          const noAmort = b.amortizationFlag === false;
+          const fixedOk = settings.onlyFixedOnFetch ? b.floatingCouponFlag === false : true;
+          const notMatured = !b.maturityDate || new Date(b.maturityDate).getTime() > nowTime;
+          const buyable = b.buyAvailableFlag !== false;
+          return isRub && isMonthly && noAmort && fixedOk && notMatured && buyable;
+        });
+
+        if (filtered.length === 0) {
+          updateSyncUI(false);
+          isSyncing = false;
+          showToast('Подходящих облигаций не найдено', 'info');
+          return;
+        }
+
+        // Date window: start from yesterday 00:00 UTC so TODAY's coupon date is guaranteed to load
+        const now = new Date();
+        const fromDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1, 0, 0, 0));
+        const toDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 45, 23, 59, 59));
+        const fromIso = fromDate.toISOString();
+        const toIso = toDate.toISOString();
+        const todayStartUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0);
+
+        const bondsByDay = {};
+        for (let d = 1; d <= 30; d++) bondsByDay[String(d)] = [];
+
+        let completed = 0;
+        const total = filtered.length;
+        const CONCURRENCY = 5;
+
+        updateSyncUI(true, `Загрузка дат выплат (${total} бумаг)...`, `0 / ${total}`, 12);
+
+        // Controlled concurrency worker pool
+        let index = 0;
+        async function worker() {
+          while (index < total) {
+            if (signal.aborted) return;
+            const currentIdx = index++;
+            const bond = filtered[currentIdx];
+            const id = bond.uid || bond.figi;
+
+            const cResp = await fetchCouponsWithRetry(id, fromIso, toIso, signal);
+            const events = Array.isArray(cResp.events) ? cResp.events : [];
+
+            // Pick the nearest upcoming coupon >= today (UTC day start)
+            const upcoming = events
+              .filter(ev => ev.couponDate && new Date(ev.couponDate).getTime() >= todayStartUtc)
+              .sort((a, b) => new Date(a.couponDate) - new Date(b.couponDate));
+
+            if (upcoming.length > 0) {
+              const nextCoupon = upcoming[0];
+              const dt = new Date(nextCoupon.couponDate);
+              // Use UTC date because T-Invest returns couponDate as YYYY-MM-DDT00:00:00Z
+              const payDay = dt.getUTCDate();
+              if (payDay >= 1 && payDay <= 30) {
+                bondsByDay[String(payDay)].push({
+                  uid: bond.uid || bond.figi,
+                  figi: bond.figi || '',
+                  ticker: bond.ticker || bond.isin || '',
+                  isin: bond.isin || '',
+                  name: bond.name || 'Без названия',
+                  floatingCouponFlag: Boolean(bond.floatingCouponFlag),
+                  riskLevel: normalizeRisk(bond.riskLevel),
+                  maturityDate: bond.maturityDate || '',
+                  couponDate: nextCoupon.couponDate,
+                  couponAmount: moneyToNumber(nextCoupon.payOneBond),
+                  forQual: Boolean(bond.forQualInvestorFlag),
+                });
+              }
+            }
+
+            completed++;
+            const pct = 12 + (completed / total) * 88;
+            updateSyncUI(true, `Загрузка купонов: ${completed} из ${total}`, bond.name || '', pct);
+
+            // Gentle pacing to avoid 429
+            await new Promise(r => setTimeout(r, 90));
+          }
+        }
+
+        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, () => worker()));
+
+        if (signal.aborted) return;
+
+        // Sort candidates in each day by risk (LOW first) then coupon amount descending
+        const riskOrder = { LOW: 1, MODERATE: 2, HIGH: 3 };
+        for (let d = 1; d <= 30; d++) {
+          bondsByDay[String(d)].sort((a, b) => {
+            const rDiff = (riskOrder[a.riskLevel] || 2) - (riskOrder[b.riskLevel] || 2);
+            if (rDiff !== 0) return rDiff;
+            return (b.couponAmount || 0) - (a.couponAmount || 0);
+          });
+        }
+
+        cache = {
+          updatedAt: new Date().toISOString(),
+          isDemo: false,
+          totalScanned: total,
+          bondsByDay,
+        };
+        persistCache();
+        renderAll();
+        showToast(`Готово! Загружено ${total} ежемесячных облигаций`, 'success');
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error('Sync error:', err);
+        if (err.message === 'AUTH_ERROR') {
+          showToast('Неверный токен Т-Инвестиций (401/403)', 'error');
+        } else if (err.message === 'Failed to fetch') {
+          showToast('Ошибка сети или CORS. Проверьте соединение или используйте демо-режим', 'error');
+        } else {
+          showToast(`Ошибка API: ${err.message}`, 'error');
+        }
+      } finally {
+        isSyncing = false;
+        syncAbortController = null;
+        updateSyncUI(false);
+      }
+    }
+
+    /* =========================================================================
+     * DEMO DATA GENERATOR (Realistic Russian Monthly Bonds for all 30 days)
+     * ========================================================================= */
+    function loadDemoData() {
+      const issuers = [
+        { name: 'ГТЛК 002P-04', ticker: 'RU000A107TT9', risk: 'LOW', fl: false, mat: '2028-04-18', c: 17.26 },
+        { name: 'Новые технологии 001P-02', ticker: 'RU000A1082W2', risk: 'MODERATE', fl: false, mat: '2027-11-12', c: 18.49 },
+        { name: 'Софтлайн 002P-01', ticker: 'RU000A1097T6', risk: 'MODERATE', fl: false, mat: '2027-08-25', c: 17.88 },
+        { name: 'АФК Система 001P-30', ticker: 'RU000A108GN7', risk: 'LOW', fl: true, mat: '2028-05-10', c: 16.95 },
+        { name: 'Европлан 001P-07', ticker: 'RU000A108Y86', risk: 'LOW', fl: false, mat: '2027-07-04', c: 16.44 },
+        { name: 'Брусника 002P-02', ticker: 'RU000A107UU5', risk: 'MODERATE', fl: false, mat: '2027-03-15', c: 18.12 },
+        { name: 'Самолет БО-П14', ticker: 'RU000A1095L7', risk: 'HIGH', fl: false, mat: '2027-08-09', c: 19.32 },
+        { name: 'Россети Ленэнерго 001P-01', ticker: 'RU000A107EC7', risk: 'LOW', fl: false, mat: '2027-12-20', c: 15.62 },
+        { name: 'Делимобиль 001P-03', ticker: 'RU000A106UW3', risk: 'MODERATE', fl: false, mat: '2027-09-14', c: 17.65 },
+        { name: 'МТС 002P-05', ticker: 'RU000A1083U4', risk: 'LOW', fl: true, mat: '2028-03-22', c: 16.85 },
+        { name: 'Селектел 001P-04R', ticker: 'RU000A1089J4', risk: 'LOW', fl: false, mat: '2027-04-02', c: 16.03 },
+        { name: 'ВУШ 001P-03', ticker: 'RU000A109HX2', risk: 'MODERATE', fl: false, mat: '2027-09-07', c: 18.74 },
+        { name: 'Эталон-Финанс 002P-02', ticker: 'RU000A109SP5', risk: 'HIGH', fl: false, mat: '2027-10-19', c: 19.73 },
+        { name: 'Газпром Капитал БО-002Р-14', ticker: 'RU000A1087J8', risk: 'LOW', fl: true, mat: '2028-06-30', c: 16.15 },
+        { name: 'Сбербанк ИОС-001Р', ticker: 'RU000A107S10', risk: 'LOW', fl: false, mat: '2028-01-28', c: 15.41 },
+        { name: 'Балтийский лизинг БО-П11', ticker: 'RU000A108P46', risk: 'MODERATE', fl: false, mat: '2027-06-11', c: 18.08 },
+        { name: 'Атомэнергопром 001P-03', ticker: 'RU000A109A51', risk: 'LOW', fl: false, mat: '2028-09-15', c: 15.89 },
+        { name: 'МФК Быстроденьги 002P-06', ticker: 'RU000A107L09', risk: 'HIGH', fl: false, mat: '2027-05-24', c: 20.55 },
+      ];
+
+      const { now } = getTodayInfo();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const bondsByDay = {};
+
+      for (let d = 1; d <= 30; d++) {
+        const list = [];
+        // Generate 3 to 5 realistic candidates per day (including today!)
+        const count = 3 + (d % 3);
+        for (let k = 0; k < count; k++) {
+          const base = issuers[(d * 3 + k * 5) % issuers.length];
+          const suffix = k > 0 ? ` · Вып.${(d + k) % 9 + 1}` : '';
+          const payDate = new Date(Date.UTC(year, month, d, 0, 0, 0));
+          if (payDate < new Date(Date.UTC(year, month, now.getDate(), 0, 0, 0))) {
+            payDate.setUTCMonth(payDate.getUTCMonth() + 1);
+          }
+          const isinCode = `RU000A10${String(100 + d * 3 + k).slice(-3)}${String.fromCharCode(65 + ((d + k) % 26))}`;
+          list.push({
+            uid: `demo-${d}-${k}`,
+            figi: `BBG00DEMO${d}${k}`,
+            ticker: isinCode,
+            isin: isinCode,
+            name: base.name + suffix,
+            floatingCouponFlag: k === 2 && d % 2 === 0 ? true : base.fl,
+            riskLevel: base.risk,
+            maturityDate: `${base.mat}T00:00:00Z`,
+            couponDate: payDate.toISOString(),
+            couponAmount: Number((base.c + ((d + k) % 5) * 0.23).toFixed(2)),
+            forQual: base.risk === 'HIGH' && k === 1,
+          });
+        }
+        bondsByDay[String(d)] = list;
+      }
+
+      cache = {
+        updatedAt: new Date().toISOString(),
+        isDemo: true,
+        totalScanned: 120,
+        bondsByDay,
+      };
+      persistCache();
+      renderAll();
+      showToast('Демо-данные загружены на все 30 дней', 'success');
+    }
+
+    /* =========================================================================
+     * RENDERING
+     * ========================================================================= */
+    function renderAll() {
+      renderHeaderAndStats();
+      renderCalendar();
+      renderPortfolio();
+    }
+
+    function renderHeaderAndStats() {
+      const { day, calendarDay, formatted } = getTodayInfo();
+      const closedCount = Object.keys(portfolio).filter(k => Number(k) >= 1 && Number(k) <= 30 && portfolio[k]).length;
+      const pct = Math.round((closedCount / 30) * 100);
+
+      document.getElementById('stat-closed').textContent = closedCount;
+      document.getElementById('stat-percent').textContent = `${pct}%`;
+      document.getElementById('stat-progress-bar').style.width = `${pct}%`;
+      document.getElementById('tab-portfolio-count').textContent = closedCount;
+
+      // Mode badge & cache timestamp
+      const modeBadge = document.getElementById('mode-badge');
+      const subtitle = document.getElementById('cache-subtitle');
+      const emptyCallout = document.getElementById('empty-callout');
+
+      if (!cache) {
+        modeBadge.classList.add('hidden');
+        subtitle.textContent = 'Т-Инвестиции · Нет кеша';
+        emptyCallout.classList.remove('hidden');
+      } else {
+        emptyCallout.classList.add('hidden');
+        if (cache.isDemo) {
+          modeBadge.classList.remove('hidden');
+        } else {
+          modeBadge.classList.add('hidden');
+        }
+        const upd = new Date(cache.updatedAt);
+        const timeStr = upd.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = upd.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+        subtitle.textContent = `Кеш: ${dateStr}, ${timeStr} · ${cache.totalScanned || 0} бум.`;
+      }
+
+      // Today Widget
+      document.getElementById('today-date-label').textContent = formatted;
+      const todayKey = String(calendarDay);
+      const todaySelected = portfolio[todayKey];
+      const todayCandidates = cache?.bondsByDay?.[todayKey] || [];
+      const todayStatus = document.getElementById('today-status-label');
+      const todayDot = document.getElementById('today-dot');
+
+      if (day === 31) {
+        todayStatus.textContent = '31-е · Открыть 30-е число';
+      } else if (todaySelected) {
+        todayStatus.textContent = `✓ ${todaySelected.name}`;
+        todayStatus.className = 'text-[11px] text-emerald-400 mt-1 truncate font-medium';
+        todayDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]';
+      } else if (todayCandidates.length > 0) {
+        todayStatus.textContent = `${todayCandidates.length} канд. на сегодня`;
+        todayStatus.className = 'text-[11px] text-blue-300 mt-1 truncate';
+        todayDot.className = 'w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]';
+      } else {
+        todayStatus.textContent = cache ? 'Нет кандидатов' : 'Загрузите данные';
+        todayStatus.className = 'text-[11px] text-zinc-400 mt-1 truncate';
+        todayDot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+      }
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      const { day } = getTodayInfo();
+      let html = '';
+
+      for (let d = 1; d <= 30; d++) {
+        const key = String(d);
+        const selected = portfolio[key];
+        const candidates = cache?.bondsByDay?.[key] || [];
+        const isToday = d === day;
+
+        const classes = ['day-cell p-2.5 min-h-[76px] sm:min-h-[84px] flex flex-col justify-between'];
+        if (selected) classes.push('is-selected');
+        if (isToday) classes.push('is-today');
+
+        let bottomHtml = '';
+        if (selected) {
+          const shortName = selected.name.split(' ')[0];
+          bottomHtml = `
+            <div class="mt-1">
+              <div class="text-[10px] font-medium text-emerald-300 truncate leading-tight">${escapeHtml(shortName)}</div>
+              <div class="text-[9px] text-emerald-400/75 tabular-nums mt-0.5">${selected.couponAmount ? formatRub(selected.couponAmount) : 'Выбрано'}</div>
+            </div>
+          `;
+        } else if (candidates.length > 0) {
+          bottomHtml = `
+            <div class="flex items-center justify-between mt-1">
+              <span class="text-[10px] text-zinc-400 tabular-nums">${candidates.length} шт</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-500/80"></span>
+            </div>
+          `;
+        } else {
+          bottomHtml = `
+            <div class="text-[10px] text-zinc-600 mt-1">—</div>
+          `;
+        }
+
+        html += `
+          <button type="button" onclick="openDayModal(${d})" class="${classes.join(' ')} text-left">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-sm font-semibold tabular-nums ${selected ? 'text-white' : isToday ? 'text-blue-400' : 'text-zinc-200'}">${d}</span>
+              ${selected ? `
+                <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+              ` : isToday ? `
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+              ` : ''}
+            </div>
+            ${bottomHtml}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function renderPortfolio() {
+      const listEl = document.getElementById('portfolio-list');
+      const entries = [];
+      let totalCoupon = 0;
+
+      for (let d = 1; d <= 30; d++) {
+        const item = portfolio[String(d)];
+        if (item) {
+          entries.push({ day: d, bond: item });
+          totalCoupon += Number(item.couponAmount || 0);
+        }
+      }
+
+      document.getElementById('portfolio-total-coupon').textContent = formatRub(totalCoupon);
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `
+          <div class="bento-card p-8 text-center">
+            <div class="w-11 h-11 rounded-2xl bg-white/[0.04] border border-white/[0.07] flex items-center justify-center mx-auto mb-3 text-zinc-500">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 10h18"/></svg>
+            </div>
+            <div class="text-sm font-medium text-zinc-200">Портфель пока пуст</div>
+            <p class="text-xs text-zinc-500 mt-1">Откройте любой день в календаре и выберите подходящую облигацию.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(({ day, bond }) => {
+        const risk = getRiskBadge(bond.riskLevel);
+        const typeLabel = bond.floatingCouponFlag ? 'Флоатер' : 'Фикс';
+        const typeCls = bond.floatingCouponFlag
+          ? 'bg-violet-500/12 text-violet-300 border-violet-500/25'
+          : 'bg-blue-500/12 text-blue-300 border-blue-500/25';
+
         return `
-          <div class="bond-risk-row">
-            <div class="bond-risk-top">
-              <div class="bond-risk-name" title="${escHtml(item.name)}">${escHtml(item.name)}</div>
-              <div class="bond-risk-meta num">
-                <span class="bond-risk-ytm">YTM ${item.ytm.toFixed(1).replace('.', ',')}%</span>
-                <span class="bond-risk-pct" style="color:${color};">${item.risk.toFixed(1).replace('.', ',')}%</span>
+          <div class="bento-card p-3.5 flex items-center gap-3">
+            <button onclick="openDayModal(${day})" class="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex flex-col items-center justify-center shrink-0 hover:bg-emerald-500/20 transition">
+              <span class="text-sm font-bold text-emerald-400 tabular-nums leading-none">${day}</span>
+              <span class="text-[9px] text-emerald-400/75 mt-0.5">число</span>
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(bond.name)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <button onclick="copyToClipboard('${escapeHtml(bond.isin || bond.ticker)}', 'ISIN/Тикер')"
+                  class="text-[11px] font-mono text-zinc-400 hover:text-white bg-white/[0.04] px-1.5 py-0.5 rounded-md border border-white/[0.07] transition">
+                  ${escapeHtml(bond.isin || bond.ticker)}
+                </button>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-md border ${typeCls}">${typeLabel}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-md border ${risk.cls}">${risk.short}</span>
               </div>
             </div>
-            <div class="bond-risk-bar-bg">
-              <div class="bond-risk-bar-fill" style="width:${width.toFixed(1)}%; background:${color};"></div>
+
+            <div class="text-right shrink-0 flex flex-col items-end gap-1">
+              <div class="text-xs font-semibold text-emerald-400 tabular-nums">${formatRub(bond.couponAmount)}</div>
+              <button onclick="removePortfolioDay(${day})" class="text-[10px] text-zinc-500 hover:text-rose-400 transition">
+                Удалить
+              </button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function renderIssuers(issuers) {
-      const wrap = $('issuersList');
-      const countBadge = $('issuersCountBadge');
-      if (!issuers || !issuers.length) {
-        countBadge.textContent = '0';
-        wrap.innerHTML = '<div class="issuers-empty">Облигаций на этом счете нет</div>';
+    /* =========================================================================
+     * DAY MODAL & CANDIDATES FILTERING
+     * ========================================================================= */
+    function openTodayModal() {
+      const { calendarDay } = getTodayInfo();
+      openDayModal(calendarDay);
+    }
+
+    function openDayModal(day) {
+      activeDay = day;
+      filterCouponType = 'all';
+      filterRisk = 'all';
+      document.getElementById('candidate-search').value = '';
+      syncFilterPills();
+
+      const { day: todayNum } = getTodayInfo();
+      document.getElementById('day-modal-title').textContent = `${day} число месяца`;
+      document.getElementById('day-modal-today-badge').classList.toggle('hidden', day !== todayNum);
+
+      renderDaySelectedBox();
+      renderDayCandidates();
+      openModal('day-modal');
+    }
+
+    function renderDaySelectedBox() {
+      const box = document.getElementById('day-selected-box');
+      const selected = portfolio[String(activeDay)];
+      if (!selected) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('day-selected-name').textContent = selected.name;
+      const meta = [
+        selected.isin || selected.ticker,
+        selected.couponAmount ? formatRub(selected.couponAmount) : null,
+        selected.maturityDate ? `до ${formatDateRU(selected.maturityDate)}` : null,
+      ].filter(Boolean).join(' · ');
+      document.getElementById('day-selected-meta').textContent = meta;
+    }
+
+    function syncFilterPills() {
+      document.querySelectorAll('[data-filter-type]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filterType === filterCouponType);
+      });
+      document.querySelectorAll('[data-filter-risk]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filterRisk === filterRisk);
+      });
+    }
+
+    function setCouponTypeFilter(val) {
+      filterCouponType = val;
+      syncFilterPills();
+      renderDayCandidates();
+    }
+
+    function setRiskFilter(val) {
+      filterRisk = val;
+      syncFilterPills();
+      renderDayCandidates();
+    }
+
+    function renderDayCandidates() {
+      const listEl = document.getElementById('day-candidates-list');
+      const allForDay = cache?.bondsByDay?.[String(activeDay)] || [];
+      const query = (document.getElementById('candidate-search').value || '').trim().toLowerCase();
+
+      const filtered = allForDay.filter(b => {
+        if (filterCouponType === 'fixed' && b.floatingCouponFlag) return false;
+        if (filterCouponType === 'floater' && !b.floatingCouponFlag) return false;
+        if (filterRisk !== 'all' && normalizeRisk(b.riskLevel) !== filterRisk) return false;
+        if (query) {
+          const hay = `${b.name} ${b.ticker} ${b.isin}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('day-modal-subtitle').textContent =
+        allForDay.length > 0
+          ? `Показано ${filtered.length} из ${allForDay.length} кандидатов`
+          : 'Нет загруженных кандидатов на эту дату';
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-10 text-center">
+            <p class="text-xs font-medium text-zinc-300">Подходящих облигаций не найдено</p>
+            <p class="text-[11px] text-zinc-500 mt-1">
+              ${cache ? 'Попробуйте изменить фильтры или сбросить поиск.' : 'Загрузите данные через API или включите демо-режим.'}
+            </p>
+          </div>
+        `;
         return;
       }
 
-      countBadge.textContent = String(issuers.length);
-      const maxPct = Math.max(...issuers.map(i => i.pct), 1);
+      const selectedUid = portfolio[String(activeDay)]?.uid;
 
-      wrap.innerHTML = issuers.map((item, idx) => {
-        const barWidth = Math.max(2, (item.pct / maxPct) * 100);
+      listEl.innerHTML = filtered.map(b => {
+        const isChosen = selectedUid && selectedUid === b.uid;
+        const risk = getRiskBadge(b.riskLevel);
+        const typeLabel = b.floatingCouponFlag ? 'Флоатер' : 'Фикс';
+        const typeCls = b.floatingCouponFlag
+          ? 'bg-violet-500/12 text-violet-300 border-violet-500/25'
+          : 'bg-blue-500/12 text-blue-300 border-blue-500/25';
+
+        const codeDisplay = b.isin && b.ticker && b.isin !== b.ticker
+          ? `${b.ticker} · ${b.isin}`
+          : (b.isin || b.ticker || '—');
+        const copyVal = b.isin || b.ticker || '';
+
         return `
-          <div class="issuer-row ${idx === 0 ? 'is-top1' : ''}">
-            <div class="issuer-top">
-              <div class="issuer-name">
-                <span class="issuer-rank num">${idx + 1}</span>
-                <span>${escHtml(item.name)}</span>
+          <div class="p-3.5 rounded-2xl bg-[#131317] border ${isChosen ? 'border-emerald-500/45 bg-emerald-500/[0.06]' : 'border-white/[0.07]'} flex flex-col gap-2.5 transition">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="text-[13px] font-semibold text-zinc-100 leading-snug">${escapeHtml(b.name)}</div>
+                <button type="button" onclick="copyToClipboard('${escapeHtml(copyVal)}', 'Скопировано')"
+                  class="mt-1 inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-emerald-300 bg-white/[0.04] hover:bg-white/[0.08] px-2 py-0.5 rounded-lg border border-white/[0.07] transition active:scale-95">
+                  <span>${escapeHtml(codeDisplay)}</span>
+                  <svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
               </div>
-              <div class="issuer-pct num">${item.pct.toFixed(1).replace('.', ',')}%</div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-semibold text-emerald-400 tabular-nums">${formatRub(b.couponAmount)}</div>
+                <div class="text-[10px] text-zinc-500 tabular-nums mt-0.5">${formatDateRU(b.couponDate)}</div>
+              </div>
             </div>
-            <div class="issuer-bar-bg">
-              <div class="issuer-bar-fill" style="width:${barWidth.toFixed(1)}%"></div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/[0.05]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md border ${typeCls}">${typeLabel}</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-md border ${risk.cls}">${risk.label}</span>
+                <span class="text-[10px] text-zinc-400 tabular-nums px-1.5 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.06]">
+                  до ${formatDateRU(b.maturityDate)}
+                </span>
+              </div>
+
+              <button type="button" onclick="selectBondForDay('${escapeHtml(b.uid)}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition active:scale-95 ${
+                  isChosen
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'bg-zinc-100 hover:bg-white text-zinc-950'
+                }">
+                ${isChosen ? 'Выбрано ✓' : 'Выбрать'}
+              </button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function updateNavButtons() {
-      const disabled = views.length <= 1;
-      $('prevAccBtn').disabled = disabled;
-      $('nextAccBtn').disabled = disabled;
+    function selectBondForDay(uid) {
+      const list = cache?.bondsByDay?.[String(activeDay)] || [];
+      const found = list.find(b => b.uid === uid);
+      if (!found) return;
+
+      portfolio[String(activeDay)] = found;
+      persistPortfolio();
+      renderAll();
+      renderDaySelectedBox();
+      renderDayCandidates();
+      showToast(`${activeDay} число: выбрана ${found.name}`, 'success');
     }
 
-    function renderEmptyState() {
-      views = [];
-      currentViewIdx = 0;
-      setStatus('offline');
-
-      $('accountTitle').textContent = 'Нет подключения';
-      $('accountBadge').textContent = 'Портфель';
-      $('syncTime').textContent = 'Нажмите ⚙ для ввода токена';
-
-      $('totalBalance').textContent = '— ₽';
-      $('passiveIncome').textContent = '— ₽';
-      $('tmonSub').style.display = 'none';
-
-      renderAllocation(null);
-
-      $('avgYtm').textContent = '—%';
-      $('avgCoupon').textContent = '—%';
-      $('keyRateVal').textContent = '—%';
-      $('ksSource').textContent = 'ЦБ РФ';
-      $('spreadKs').textContent = '—%';
-      $('spreadKs').className = 'metric-val num';
-
-      $('riskScore').innerHTML = '— <span>/ 100</span>';
-      $('riskDot').style.left = '0%';
-      $('riskZoneBadge').textContent = '—';
-      $('riskZoneBadge').className = 'badge';
-      $('penaltyBadge').style.display = 'none';
-
-      $('issuerRisksCountBadge').textContent = '0';
-      $('issuerRisksList').innerHTML = '<div class="issuers-empty">Введите токен в настройках</div>';
-
-      renderHistogram(new Array(12).fill(0));
-
-      $('barFix').style.width = '0%';
-      $('barFloat').style.width = '0%';
-      $('fixPct').textContent = '—%';
-      $('floatPct').textContent = '—%';
-
-      $('issuersCountBadge').textContent = '0';
-      $('issuersList').innerHTML = '<div class="issuers-empty">Введите токен в настройках</div>';
-
-      updateNavButtons();
+    function clearSelectedForCurrentDay() {
+      if (!activeDay) return;
+      delete portfolio[String(activeDay)];
+      persistPortfolio();
+      renderAll();
+      renderDaySelectedBox();
+      renderDayCandidates();
+      showToast(`Выбор на ${activeDay} число снят`, 'info');
     }
 
-    function renderDashboard(data) {
-      $('accountTitle').textContent = data.accountName || 'Счет';
-      $('accountBadge').textContent = data.accountBadge || 'Портфель';
-      $('syncTime').textContent = data.syncText || '';
-
-      $('totalBalance').textContent = fmtRub(data.totalBalance);
-      $('passiveIncome').textContent = fmtRub(data.monthlyPassive);
-
-      const tmonSub = $('tmonSub');
-      if (data.monthlyPassive > 0.5) {
-        const bondsMonthly = Math.max(0, (data.monthlyPassive || 0) - (data.tmonMonthly || 0));
-        tmonSub.style.display = 'block';
-        tmonSub.textContent = `${fmtRub(bondsMonthly)} / ${fmtRub(data.tmonMonthly || 0)}`;
-      } else {
-        tmonSub.style.display = 'none';
-      }
-
-      // Asset Allocation
-      renderAllocation(data.allocation);
-
-      $('avgYtm').textContent = data.hasBonds ? fmtPct(data.avgYtm) : '—';
-      $('avgCoupon').textContent = data.hasBonds ? fmtPct(data.avgCoupon) : '—';
-      $('keyRateVal').textContent = fmtPct(data.keyRate);
-      $('ksSource').textContent = data.ksSource;
-
-      const spreadEl = $('spreadKs');
-      if (data.hasBonds) {
-        const spread = data.avgYtm - data.keyRate;
-        spreadEl.textContent = fmtPct(spread, true);
-        spreadEl.className = 'metric-val num ' + (spread >= 0 ? 'pos-text' : 'neg-text');
-      } else {
-        spreadEl.textContent = '—';
-        spreadEl.className = 'metric-val num';
-      }
-
-      // Risk Meter
-      const score = clamp(0, 100, data.riskTotal);
-      $('riskScore').innerHTML = `${score.toFixed(1).replace('.', ',')} <span>/ 100</span>`;
-      $('riskDot').style.left = `${score}%`;
-      const zone = riskZoneLabel(score);
-      const zBadge = $('riskZoneBadge');
-      zBadge.textContent = zone.text;
-      zBadge.className = 'badge ' + zone.cls;
-
-      const pBadge = $('penaltyBadge');
-      if (data.concPenalty > 0.05) {
-        pBadge.style.display = 'inline-block';
-        pBadge.textContent = `Штраф конц. +${data.concPenalty.toFixed(1).replace('.', ',')}`;
-      } else {
-        pBadge.style.display = 'none';
-      }
-
-      // Per-Issuer Risks
-      renderIssuerRisks(data.issuerRisks);
-
-      // Histogram
-      renderHistogram(data.monthlyPayouts);
-
-      // Fix / Floaters
-      $('barFix').style.width = `${data.hasBonds ? data.fixPct : 0}%`;
-      $('barFloat').style.width = `${data.hasBonds ? data.floatPct : 0}%`;
-      $('fixPct').textContent = data.hasBonds ? `${data.fixPct.toFixed(1).replace('.', ',')}%` : '—';
-      $('floatPct').textContent = data.hasBonds ? `${data.floatPct.toFixed(1).replace('.', ',')}%` : '—';
-
-      // Full Bond Issuers List
-      renderIssuers(data.issuers);
-      updateNavButtons();
+    function removePortfolioDay(day) {
+      delete portfolio[String(day)];
+      persistPortfolio();
+      renderAll();
+      showToast(`Облигация на ${day} число удалена`, 'info');
     }
 
-    function switchView(delta) {
-      if (views.length <= 1) return;
-      currentViewIdx = (currentViewIdx + delta + views.length) % views.length;
-      const view = views[currentViewIdx];
-      localStorage.setItem(LS.activeViewId, view.id);
-      renderDashboard(view);
-    }
-
-    function setStatus(state) {
-      const dot = $('statusDot');
-      dot.className = 'status-dot' + (state ? ' ' + state : '');
-      $('refreshBtn').classList.toggle('spinning', state === 'loading');
-    }
-
-    function showError(msg) {
-      const el = $('errorBanner');
-      if (!msg) {
-        el.classList.remove('show');
-        el.textContent = '';
-      } else {
-        el.textContent = msg;
-        el.classList.add('show');
-      }
-    }
-
-    // Compute a complete dashboard snapshot for 1 or more portfolios using pre-fetched metadata
-    function computeSnapshot({ id, accountName, accountBadge, portfolios, meta, keyRate, ksSource, syncText, now }) {
-      const yearAhead = new Date(now.getTime() + 365.25 * 86400000);
-
-      // Merge balances and positions across selected portfolios
-      let totalBalance = 0;
-      const mergedMap = new Map();
-
-      for (const pf of portfolios) {
-        totalBalance += toNum(pf.totalAmountPortfolio);
-        for (const p of (pf.positions || [])) {
-          const qty = toNum(p.quantity);
-          if (qty <= 0) continue;
-          const uid = p.instrumentUid || p.figi;
-          if (!mergedMap.has(uid)) {
-            mergedMap.set(uid, {
-              instrumentUid: uid,
-              instrumentType: p.instrumentType,
-              ticker: p.ticker,
-              quantity: qty,
-              currentPrice: toNum(p.currentPrice),
-              currentNkd: toNum(p.currentNkd)
-            });
-          } else {
-            mergedMap.get(uid).quantity += qty;
-          }
+    function copyAllPortfolioTickers() {
+      const lines = [];
+      for (let d = 1; d <= 30; d++) {
+        const b = portfolio[String(d)];
+        if (b) {
+          lines.push(`${d} число — ${b.name} (${b.isin || b.ticker})`);
         }
       }
-
-      const positions = [...mergedMap.values()];
-      const bondsPos = positions.filter(p => p.instrumentType === 'bond');
-      const sharesPos = positions.filter(p => p.instrumentType === 'share');
-      const etfsPos = positions.filter(p => p.instrumentType === 'etf');
-
-      // 1. Bonds metrics & per-issuer risks
-      let totalBondsVal = 0;
-      let fixVal = 0;
-      let floatVal = 0;
-      let ytmWeighted = 0;
-      let couponWeighted = 0;
-      let bondsRiskWeighted = 0;
-      const issuerSums = {};
-      const issuerRiskStats = {};
-      const monthlyPayouts = new Array(12).fill(0);
-
-      for (const pos of bondsPos) {
-        const info = meta.bonds[pos.instrumentUid];
-        if (!info || !info.bond) continue;
-        const { bond, coupons, maturity } = info;
-        const qty = pos.quantity;
-        const priceRub = pos.currentPrice;
-        const nkdRub = pos.currentNkd || toNum(bond.aciValue);
-        const nominal = toNum(bond.nominal) || 1000;
-        const dirtyPrice = priceRub + nkdRub;
-        const posVal = dirtyPrice * qty;
-        if (posVal <= 0) continue;
-
-        totalBondsVal += posVal;
-        if (bond.floatingCouponFlag) floatVal += posVal; else fixVal += posVal;
-
-        // Issuer grouping (с объединением суверенных выпусков РФ)
-        const issuer = normalizeIssuer(meta.assets[bond.assetUid], bond.name);
-        issuerSums[issuer] = (issuerSums[issuer] || 0) + posVal;
-
-        // Floater projection: last known non-zero coupon
-        const sorted = [...coupons].sort((a, b) => new Date(a.couponDate) - new Date(b.couponDate));
-        let lastKnownCoupon = 0;
-        for (const c of sorted) {
-          const pay = toNum(c.payOneBond);
-          if (pay > 0) lastKnownCoupon = pay;
-        }
-
-        const cfs = [{ date: now, amount: -dirtyPrice }];
-        let next12mPerBond = 0;
-
-        for (const c of sorted) {
-          const cDate = new Date(c.couponDate);
-          if (cDate <= now) continue;
-          let pay = toNum(c.payOneBond);
-          if (pay <= 0 && lastKnownCoupon > 0) pay = lastKnownCoupon;
-          if (pay > 0) {
-            cfs.push({ date: cDate, amount: pay });
-            if (cDate <= yearAhead) {
-              next12mPerBond += pay;
-              monthlyPayouts[cDate.getMonth()] += pay * qty;
-            }
-          }
-        }
-
-        if (maturity > now) {
-          cfs.push({ date: maturity, amount: nominal });
-        }
-
-        const ytm = calcXirrPct(cfs);
-        const annualCouponPerBond = maturity > yearAhead
-          ? next12mPerBond
-          : lastKnownCoupon * (bond.couponQuantityPerYear || 2);
-        const couponYield = priceRub > 0 ? (annualCouponPerBond / priceRub) * 100 : 0;
-
-        const pricePct = nominal > 0 ? (priceRub / nominal) * 100 : 100;
-        const bondRisk = calcBondRisk({ issuer, ytm, keyRate, pricePct });
-
-        if (!issuerRiskStats[issuer]) {
-          issuerRiskStats[issuer] = { val: 0, riskWeighted: 0, ytmWeighted: 0 };
-        }
-        issuerRiskStats[issuer].val += posVal;
-        issuerRiskStats[issuer].riskWeighted += bondRisk * posVal;
-        issuerRiskStats[issuer].ytmWeighted += ytm * posVal;
-
-        ytmWeighted += ytm * posVal;
-        couponWeighted += couponYield * posVal;
-        bondsRiskWeighted += bondRisk * posVal;
-      }
-
-      // Weighted risk and YTM per issuer, sorted from highest to lowest risk
-      const issuerRisks = Object.entries(issuerRiskStats)
-        .map(([name, s]) => ({
-          name,
-          risk: s.val > 0 ? s.riskWeighted / s.val : 0,
-          ytm: s.val > 0 ? s.ytmWeighted / s.val : 0
-        }))
-        .sort((a, b) => b.risk - a.risk);
-
-      // 2. ETFs risk & TMON@ potential passive income (only in monthly passive income)
-      let etfRiskWeighted = 0;
-      let totalEtfVal = 0;
-      let tmonVal = 0;
-      for (const pos of etfsPos) {
-        const val = pos.currentPrice * pos.quantity;
-        const etfMeta = meta.etfs[pos.instrumentUid];
-        const rawTicker = (etfMeta && etfMeta.ticker) || pos.ticker || '';
-        const ticker = normalizeEtfTicker(rawTicker);
-        const risk = ETF_RISK[ticker] ?? 50;
-        totalEtfVal += val;
-        etfRiskWeighted += risk * val;
-        if (ticker === 'TMON') {
-          tmonVal += val;
-        }
-      }
-
-      // Потенциальный доход от TMON@ (исходя из текущей КС) — только в пассивный доход / мес
-      const tmonAnnual = tmonVal * (keyRate / 100);
-      const tmonMonthly = tmonAnnual / 12;
-      if (tmonMonthly > 0) {
-        for (let m = 0; m < 12; m++) {
-          monthlyPayouts[m] += tmonMonthly;
-        }
-      }
-
-      // 3. Stocks risk
-      let shareRiskWeighted = 0;
-      let totalShareVal = 0;
-      for (const pos of sharesPos) {
-        const val = pos.currentPrice * pos.quantity;
-        const risk = meta.shareRisks[pos.instrumentUid] ?? 75;
-        totalShareVal += val;
-        shareRiskWeighted += risk * val;
-      }
-
-      // 4. Asset allocation (Bonds, ETFs, Shares)
-      const assetsTotal = totalBondsVal + totalEtfVal + totalShareVal;
-      const allocation = {
-        total: assetsTotal,
-        bondsVal: totalBondsVal,
-        etfsVal: totalEtfVal,
-        sharesVal: totalShareVal,
-        bondsPct: assetsTotal > 0 ? (totalBondsVal / assetsTotal) * 100 : 0,
-        etfsPct: assetsTotal > 0 ? (totalEtfVal / assetsTotal) * 100 : 0,
-        sharesPct: assetsTotal > 0 ? (totalShareVal / assetsTotal) * 100 : 0
-      };
-
-      // 5. Issuers list & concentration penalty (bonds only)
-      const sortedIssuers = Object.entries(issuerSums)
-        .sort((a, b) => b[1] - a[1])
-        .map(([name, val]) => ({
-          name,
-          pct: totalBondsVal > 0 ? (val / totalBondsVal) * 100 : 0
-        }));
-
-      const top1Pct = sortedIssuers[0] ? sortedIssuers[0].pct : 0;
-      const top3Pct = sortedIssuers.slice(0, 3).reduce((acc, i) => acc + i.pct, 0);
-
-      let concPenalty = 0;
-      if (top1Pct > 15) concPenalty += (top1Pct - 15) * 0.5;
-      if (top3Pct > 45) concPenalty += (top3Pct - 45) * 0.3;
-
-      const denom = Math.max(totalBalance, assetsTotal, 1);
-      const riskBase = (bondsRiskWeighted + shareRiskWeighted + etfRiskWeighted) / denom;
-      const riskTotal = clamp(0, 100, riskBase + concPenalty);
-
-      const annualPassive = monthlyPayouts.reduce((a, b) => a + b, 0);
-
-      return {
-        id,
-        accountName,
-        accountBadge,
-        syncText,
-        totalBalance,
-        monthlyPassive: annualPassive / 12,
-        tmonMonthly,
-        allocation,
-        hasBonds: totalBondsVal > 0,
-        avgYtm: totalBondsVal > 0 ? ytmWeighted / totalBondsVal : 0,
-        avgCoupon: totalBondsVal > 0 ? couponWeighted / totalBondsVal : 0,
-        keyRate,
-        ksSource,
-        riskTotal,
-        concPenalty,
-        issuerRisks,
-        monthlyPayouts,
-        fixPct: totalBondsVal > 0 ? (fixVal / totalBondsVal) * 100 : 0,
-        floatPct: totalBondsVal > 0 ? (floatVal / totalBondsVal) * 100 : 0,
-        issuers: sortedIssuers
-      };
-    }
-
-    async function syncPortfolio() {
-      const token = localStorage.getItem(LS.token);
-      if (!token) {
-        renderEmptyState();
-        openSettingsModal();
+      if (lines.length === 0) {
+        showToast('Портфель пуст', 'info');
         return;
       }
+      copyToClipboard(lines.join('\n'), `Скопировано ${lines.length} бумаг`);
+    }
 
-      showError('');
-      setStatus('loading');
+    /* =========================================================================
+     * SETTINGS & MODALS
+     * ========================================================================= */
+    function openSettings() {
+      document.getElementById('input-token').value = settings.token || '';
+      document.getElementById('input-only-fixed').checked = settings.onlyFixedOnFetch !== false;
+      document.getElementById('input-sandbox').checked = Boolean(settings.useSandbox);
+      openModal('settings-modal');
+    }
 
-      try {
-        const ksFallback = parseFloat(localStorage.getItem(LS.ksFallback) || '14.0');
-        const [{ rate: keyRate, source: ksSource }, accRes] = await Promise.all([
-          fetchCbrKeyRate(ksFallback),
-          tApi('UsersService/GetAccounts', { status: 'ACCOUNT_STATUS_OPEN' }, token)
-        ]);
-
-        const accounts = accRes.accounts || [];
-        if (!accounts.length) throw new Error('Открытые счета не найдены');
-
-        // 1. Fetch GetPortfolio for all open accounts in parallel
-        const accountPortfolios = await mapPool(accounts, 5, async (acc) => {
-          const portfolio = await tApi('OperationsService/GetPortfolio', {
-            accountId: acc.id,
-            currency: 'RUB'
-          }, token);
-          return { acc, portfolio };
-        });
-
-        // 2. Collect unique bond, share & ETF UIDs across all accounts
-        const uniqueBondUids = new Set();
-        const uniqueShareUids = new Set();
-        const uniqueEtfUids = new Set();
-        for (const { portfolio } of accountPortfolios) {
-          for (const p of (portfolio.positions || [])) {
-            if (toNum(p.quantity) <= 0) continue;
-            if (p.instrumentType === 'bond') uniqueBondUids.add(p.instrumentUid);
-            if (p.instrumentType === 'share') uniqueShareUids.add(p.instrumentUid);
-            if (p.instrumentType === 'etf') uniqueEtfUids.add(p.instrumentUid);
-          }
-        }
-
-        const now = new Date();
-        const yearAgo = new Date(now.getTime() - 365 * 86400000);
-        const days90Ago = new Date(now.getTime() - 90 * 86400000);
-
-        const meta = { bonds: {}, assets: {}, shareRisks: {}, etfs: {} };
-
-        // 3. Fetch unique bonds metadata + coupons
-        await mapPool([...uniqueBondUids], 5, async (uid) => {
-          try {
-            const bondRes = await tApi('InstrumentsService/BondBy', {
-              idType: 'INSTRUMENT_ID_TYPE_UID',
-              id: uid
-            }, token);
-            const bond = bondRes.instrument;
-            const maturity = bond.maturityDate ? new Date(bond.maturityDate) : new Date(now.getTime() + 5 * 365 * 86400000);
-            const couponsRes = await tApi('InstrumentsService/GetBondCoupons', {
-              from: yearAgo.toISOString(),
-              to: new Date(maturity.getTime() + 7 * 86400000).toISOString(),
-              instrumentId: uid
-            }, token);
-            meta.bonds[uid] = { bond, coupons: couponsRes.events || [], maturity };
-          } catch (_) {}
-        });
-
-        // 4. Fetch unique ETFs metadata (reliable ticker resolution for TMON@ etc.)
-        await mapPool([...uniqueEtfUids], 5, async (uid) => {
-          try {
-            const etfRes = await tApi('InstrumentsService/EtfBy', {
-              idType: 'INSTRUMENT_ID_TYPE_UID',
-              id: uid
-            }, token);
-            if (etfRes && etfRes.instrument) {
-              meta.etfs[uid] = {
-                ticker: etfRes.instrument.ticker || '',
-                name: etfRes.instrument.name || ''
-              };
-            }
-          } catch (_) {}
-        });
-
-        // 5. Fetch unique asset brand names for issuer grouping
-        const uniqueAssets = [...new Set(
-          Object.values(meta.bonds).map(b => b.bond && b.bond.assetUid).filter(Boolean)
-        )];
-        await mapPool(uniqueAssets, 5, async (assetUid) => {
-          try {
-            const res = await tApi('InstrumentsService/GetAssetBy', { id: assetUid }, token);
-            const a = res.asset;
-            meta.assets[assetUid] = (a && a.brand && a.brand.name) || (a && a.name) || '';
-          } catch (_) {}
-        });
-
-        // 6. Fetch unique stock candles (90d) for volatility risk
-        await mapPool([...uniqueShareUids], 5, async (uid) => {
-          try {
-            const cRes = await tApi('MarketDataService/GetCandles', {
-              from: days90Ago.toISOString(),
-              to: now.toISOString(),
-              interval: 'CANDLE_INTERVAL_DAY',
-              instrumentId: uid
-            }, token);
-            meta.shareRisks[uid] = calcStockRisk(cRes.candles);
-          } catch (_) {
-            meta.shareRisks[uid] = 75;
-          }
-        });
-
-        // 7. Build views array: "Все счета" (if >1 account) + each individual account
-        const syncText = 'Обновлено ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-        const builtViews = [];
-
-        if (accountPortfolios.length > 1) {
-          builtViews.push(computeSnapshot({
-            id: 'ALL',
-            accountName: `Все счета (${accountPortfolios.length})`,
-            accountBadge: 'Все счета',
-            portfolios: accountPortfolios.map(x => x.portfolio),
-            meta,
-            keyRate,
-            ksSource,
-            syncText,
-            now
-          }));
-        }
-
-        for (const { acc, portfolio } of accountPortfolios) {
-          const isIis = acc.type === 'ACCOUNT_TYPE_TINKOFF_IIS';
-          builtViews.push(computeSnapshot({
-            id: acc.id,
-            accountName: acc.name || (isIis ? 'ИИС' : 'Брокерский'),
-            accountBadge: isIis ? 'ИИС' : 'Брокерский',
-            portfolios: [portfolio],
-            meta,
-            keyRate,
-            ksSource,
-            syncText,
-            now
-          }));
-        }
-
-        views = builtViews;
-        const savedId = localStorage.getItem(LS.activeViewId);
-        const foundIdx = views.findIndex(v => v.id === savedId);
-        currentViewIdx = foundIdx >= 0 ? foundIdx : 0;
-
-        localStorage.setItem(LS.cacheViews, JSON.stringify(views));
-        renderDashboard(views[currentViewIdx]);
-        setStatus('');
-      } catch (e) {
-        console.error(e);
-        setStatus('error');
-        showError(e.message || 'Ошибка загрузки данных из API');
+    function saveSettings(andSync) {
+      settings.token = document.getElementById('input-token').value.trim();
+      settings.onlyFixedOnFetch = document.getElementById('input-only-fixed').checked;
+      settings.useSandbox = document.getElementById('input-sandbox').checked;
+      persistSettings();
+      closeModal('settings-modal');
+      showToast('Настройки сохранены', 'success');
+      if (andSync) {
+        startSync();
       }
     }
 
-    // Modal helpers
-    const modal = $('modalBackdrop');
-    function openSettingsModal() {
-      $('tokenInput').value = localStorage.getItem(LS.token) || '';
-      $('ksInput').value = localStorage.getItem(LS.ksFallback) || '14.0';
-      modal.classList.add('open');
+    function toggleTokenVisibility() {
+      const input = document.getElementById('input-token');
+      input.type = input.type === 'password' ? 'text' : 'password';
     }
 
-    // Events
-    $('prevAccBtn').addEventListener('click', () => switchView(-1));
-    $('nextAccBtn').addEventListener('click', () => switchView(1));
+    function clearCache() {
+      cache = null;
+      localStorage.removeItem(STORAGE_KEYS.CACHE);
+      renderAll();
+      showToast('Кеш очищен', 'info');
+    }
 
-    $('settingsBtn').addEventListener('click', openSettingsModal);
-    $('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    function clearPortfolio() {
+      portfolio = {};
+      localStorage.removeItem(STORAGE_KEYS.PORTFOLIO);
+      renderAll();
+      showToast('Портфель очищен', 'info');
+    }
 
-    $('saveBtn').addEventListener('click', () => {
-      const token = $('tokenInput').value.trim();
-      const ks = $('ksInput').value.trim() || '14.0';
-      if (token) {
-        localStorage.setItem(LS.token, token);
-      } else {
-        localStorage.removeItem(LS.token);
-        localStorage.removeItem(LS.cacheViews);
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleBackdropClick(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
       }
-      localStorage.setItem(LS.ksFallback, ks);
-      modal.classList.remove('open');
-      syncPortfolio();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-calendar').classList.toggle('active', tab === 'calendar');
+      document.getElementById('tab-portfolio').classList.toggle('active', tab === 'portfolio');
+      document.getElementById('view-calendar').classList.toggle('hidden', tab !== 'calendar');
+      document.getElementById('view-portfolio').classList.toggle('hidden', tab !== 'portfolio');
+    }
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModal('day-modal');
+        closeModal('settings-modal');
+      }
     });
 
-    $('refreshBtn').addEventListener('click', () => syncPortfolio());
-
-    // Boot: show cached views immediately if token exists, then sync in background
-    (function init() {
-      const token = localStorage.getItem(LS.token);
-      if (!token) {
-        renderEmptyState();
-        openSettingsModal();
-        return;
-      }
-
-      const cached = localStorage.getItem(LS.cacheViews);
-      if (cached) {
-        try {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length) {
-            views = parsed;
-            const savedId = localStorage.getItem(LS.activeViewId);
-            const foundIdx = views.findIndex(v => v.id === savedId);
-            currentViewIdx = foundIdx >= 0 ? foundIdx : 0;
-            renderDashboard(views[currentViewIdx]);
-          }
-        } catch (_) {}
-      }
-      syncPortfolio();
-    })();
+    /* =========================================================================
+     * INIT
+     * ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      renderAll();
+    });
   </script>
 </body>
 </html>
